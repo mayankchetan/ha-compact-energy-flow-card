@@ -1,0 +1,26 @@
+{
+  "name": "ha-compact-energy-flow-card",
+  "version": "0.1.0",
+  "description": "Dynamic, compact Energy, Solar, Grid, Battery, Gas & Water flow card for Home Assistant dashboards and wall tablets.",
+  "type": "module",
+  "main": "dist/compact-energy-flow-card.js",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:check": "node scripts/build.mjs --check",
+    "test": "node --test test/*.test.js",
+    "previews": "node scripts/generate-previews.mjs"
+  },
+  "keywords": [
+    "home-assistant",
+    "lovelace",
+    "hacs",
+    "energy-flow",
+    "power-flow",
+    "dashboard"
+  ],
+  "author": "Mayank Chetan",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compact Energy Flow Card — Interactive Demo</title>
+<style>
+  :root {
+    --bg: #eef2f6;
+    --fg: #1f2937;
+    --surface: #f8fafc;
+    --border: rgba(15, 23, 42, 0.12);
+  }
+  body.dark {
+    --bg: #0e1116;
+    --fg: #e5e7eb;
+    --surface: #181c23;
+    --border: rgba(255, 255, 255, 0.12);
+  }
+  body {
+    margin: 0;
+    padding: 24px;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+  .bar {
+    max-width: 1120px;
+    margin: 0 auto 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 16px;
+  }
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+  button {
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--fg);
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  button.active {
+    background: #2563eb;
+    color: #f8fafc;
+    border-color: #2563eb;
+  }
+  .grid {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 18px;
+    align-items: start;
+  }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+  }
+  .panel h3 {
+    margin: 0 0 10px;
+    font-size: 13px;
+    opacity: 0.78;
+  }
+  .card-box {
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    resize: both;
+  }
+  .theme-light {
+    --ha-card-background: #f8fafc;
+    --card-background-color: #f8fafc;
+    --primary-text-color: #1f2937;
+    --secondary-text-color: #6b7280;
+    --divider-color: rgba(0, 0, 0, 0.12);
+    --energy-solar-color: #ff9800;
+    --energy-grid-consumption-color: #488fc2;
+    --energy-grid-return-color: #8353d1;
+    --energy-battery-in-color: #f06292;
+    --energy-battery-out-color: #4db6ac;
+    --energy-gas-color: #8e021b;
+    --energy-water-color: #00bcd4;
+  }
+  .theme-dark {
+    --ha-card-background: #1c1c1e;
+    --card-background-color: #1c1c1e;
+    --primary-text-color: #f2f2f7;
+    --secondary-text-color: #9ca3af;
+    --divider-color: rgba(255, 255, 255, 0.14);
+    --energy-solar-color: #ff9800;
+    --energy-grid-consumption-color: #488fc2;
+    --energy-grid-return-color: #8353d1;
+    --energy-battery-in-color: #f06292;
+    --energy-battery-out-color: #4db6ac;
+    --energy-gas-color: #e53935;
+    --energy-water-color: #26c6da;
+  }
+</style>
+</head>
+<body>
+<div class="bar">
+  <strong>Compact Energy Flow Card — Live Resize &amp; Theme Demo</strong>
+  <div class="controls">
+    <button data-mode="both" class="active">Both (Daily + Live)</button>
+    <button data-mode="energy">Energy Only</button>
+    <button data-mode="power">Power Only</button>
+    <button id="toggleTheme">Toggle Page Dark</button>
+  </div>
+</div>
+
+<div class="grid">
+  <div class="panel">
+    <h3>Fire HD 10 Wall Tablet — Middle Column (rows: 3 · 395×184 px, resizable)</h3>
+    <div class="card-box theme-light" style="width: 395px; height: 184px;">
+      <compact-energy-flow-card id="c1"></compact-energy-flow-card>
+    </div>
+  </div>
+  <div class="panel">
+    <h3>Dark Theme — Taller Sections Slot (rows: 4 · 395×248 px, resizable)</h3>
+    <div class="card-box theme-dark" style="width: 395px; height: 248px;">
+      <compact-energy-flow-card id="c2"></compact-energy-flow-card>
+    </div>
+  </div>
+  <div class="panel">
+    <h3>Square / Narrow Column — Auto-Stacked (300×300 px, resizable)</h3>
+    <div class="card-box theme-light" style="width: 300px; height: 300px;">
+      <compact-energy-flow-card id="c3"></compact-energy-flow-card>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+  import "../dist/compact-energy-flow-card.js";
+
+  const MOCK_HASS = {
+    states: {
+      "sensor.solar_generated": { state: "14.8", attributes: { unit_of_measurement: "kWh" } },
+      "sensor.solar_power": { state: "3420", attributes: { unit_of_measurement: "W" } },
+      "sensor.grid_imported": { state: "6.4", attributes: { unit_of_measurement: "kWh" } },
+      "sensor.grid_exported": { state: "2.1", attributes: { unit_of_measurement: "kWh" } },
+      "sensor.grid_power": { state: "-1150", attributes: { unit_of_measurement: "W" } },
+      "sensor.battery_soc": { state: "78", attributes: { unit_of_measurement: "%" } },
+      "sensor.battery_power": { state: "1200", attributes: { unit_of_measurement: "W" } },
+      "sensor.battery_in": { state: "4.5", attributes: { unit_of_measurement: "kWh" } },
+      "sensor.battery_out": { state: "1.9", attributes: { unit_of_measurement: "kWh" } },
+      "sensor.home_usage": { state: "17.2", attributes: { unit_of_measurement: "kWh" } },
+      "sensor.home_power": { state: "1070", attributes: { unit_of_measurement: "W" } },
+      "sensor.daily_gas": { state: "142", attributes: { unit_of_measurement: "ft³" } },
+      "sensor.daily_water": { state: "48", attributes: { unit_of_measurement: "gal" } },
+      "sensor.water_flow_rate": { state: "12.5", attributes: { unit_of_measurement: "gal/h" } },
+      "sensor.electricity_rate": { state: "0.082", attributes: { unit_of_measurement: "USD/kWh" } }
+    }
+  };
+
+  let mode = "both";
+  function applyAll() {
+    const cfg = {
+      type: "custom:compact-energy-flow-card",
+      display_mode: mode,
+      rate_entity: "sensor.electricity_rate",
+      clickable_entities: true,
+      entities: {
+        solar: { energy: "sensor.solar_generated", power: "sensor.solar_power" },
+        grid: { energy_in: "sensor.grid_imported", energy_out: "sensor.grid_exported", power: "sensor.grid_power" },
+        battery: { soc: "sensor.battery_soc", power: "sensor.battery_power", energy_in: "sensor.battery_in", energy_out: "sensor.battery_out" },
+        home: { energy: "sensor.home_usage", power: "sensor.home_power" },
+        gas: { energy: "sensor.daily_gas" },
+        water: { energy: "sensor.daily_water", rate: "sensor.water_flow_rate" }
+      }
+    };
+    ["c1", "c2", "c3"].forEach((id) => {
+      const el = document.getElementById(id);
+      el.setConfig(cfg);
+      el.hass = MOCK_HASS;
+    });
+  }
+
+  document.querySelectorAll("[data-mode]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      mode = btn.dataset.mode;
+      document.querySelectorAll("[data-mode]").forEach((b) => b.classList.toggle("active", b === btn));
+      applyAll();
+    });
+  });
+
+  document.getElementById("toggleTheme").addEventListener("click", () => {
+    document.body.classList.toggle("dark");
+  });
+
+  applyAll();
+</script>
+</body>
+</html>

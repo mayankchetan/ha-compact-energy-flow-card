@@ -1,0 +1,80 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { computeTelemetry, formatEnergy, formatPower, formatRate, parseNumeric, toKwh, toWatts } from "../src/math.js";
+
+test("parseNumeric rejects unavailable and non-numeric strings", () => {
+  assert.equal(parseNumeric("unavailable"), null);
+  assert.equal(parseNumeric("unknown"), null);
+  assert.equal(parseNumeric(""), null);
+  assert.equal(parseNumeric("12.5"), 12.5);
+  assert.equal(parseNumeric(-450), -450);
+});
+
+test("unit conversions normalize power and energy cleanly", () => {
+  assert.equal(toWatts(1.9, "kW"), 1900);
+  assert.equal(toWatts(875, "W"), 875);
+  assert.equal(toKwh(500, "Wh"), 0.5);
+  assert.equal(formatPower(875), "875 W");
+  assert.equal(formatPower(1920), "1.92 kW");
+  assert.equal(formatEnergy(0.09), "0.09 kWh");
+  assert.equal(formatEnergy(23.8), "23.8 kWh");
+  assert.equal(formatRate(0.068, "USD/kWh"), "$0.068/kWh");
+});
+
+test("computeTelemetry handles both signed and split grid sensors and computes source shares", () => {
+  const states = {
+    "sensor.solar_gen": { state: "10.0", attributes: { unit_of_measurement: "kWh" } },
+    "sensor.solar_w": { state: "2.5", attributes: { unit_of_measurement: "kW" } },
+    "sensor.grid_in": { state: "5.0", attributes: { unit_of_measurement: "kWh" } },
+    "sensor.grid_out": { state: "2.0", attributes: { unit_of_measurement: "kWh" } },
+    "sensor.grid_w": { state: "-800", attributes: { unit_of_measurement: "W" } },
+    "sensor.batt_soc": { state: "64", attributes: { unit_of_measurement: "%" } },
+    "sensor.batt_w": { state: "-900", attributes: { unit_of_measurement: "W" } },
+    "sensor.home_kwh": { state: "13.0", attributes: { unit_of_measurement: "kWh" } },
+    "sensor.home_w": { state: "800", attributes: { unit_of_measurement: "W" } },
+    "sensor.gas": { state: "240", attributes: { unit_of_measurement: "ft³" } },
+    "sensor.water": { state: "32", attributes: { unit_of_measurement: "gal" } },
+    "sensor.water_rate": { state: "0", attributes: { unit_of_measurement: "gal/h" } },
+  };
+  const cfg = {
+    entities: {
+      solar: { energy: "sensor.solar_gen", power: "sensor.solar_w" },
+      grid: { energy_in: "sensor.grid_in", energy_out: "sensor.grid_out", power: "sensor.grid_w" },
+      battery: { soc: "sensor.batt_soc", power: "sensor.batt_w" },
+      home: { energy: "sensor.home_kwh", power: "sensor.home_w" },
+      gas: { energy: "sensor.gas" },
+      water: { energy: "sensor.water", rate: "sensor.water_rate" },
+    },
+  };
+
+  const model = computeTelemetry(states, cfg);
+  assert.equal(model.nodes.solar.primary, "10.0 kWh");
+  assert.equal(model.nodes.solar.secondary, "2.5 kW");
+  assert.equal(model.nodes.grid.exporting, true);
+  assert.equal(model.nodes.grid.primary, "↓5.0 ↑2.0");
+  assert.equal(model.nodes.grid.secondary, "← 800 W");
+  assert.equal(model.nodes.battery.primary, "64%");
+  assert.equal(model.nodes.battery.discharging, true);
+  assert.equal(model.flows.solar_home, true);
+  assert.equal(model.flows.solar_grid, true);
+  assert.equal(model.flows.battery_home, true);
+  const sum = model.shares.solar + model.shares.battery + model.shares.grid;
+  assert.ok(Math.abs(sum - 1) < 1e-6);
+});
+
+test("computeTelemetry flips battery sign cleanly when invert_state is true", () => {
+  const states = {
+    "sensor.batt_p": { state: "1500", attributes: { unit_of_measurement: "W" } },
+    "sensor.batt_soc": { state: "50", attributes: { unit_of_measurement: "%" } },
+    "sensor.home_p": { state: "1500", attributes: { unit_of_measurement: "W" } },
+  };
+  const cfg = {
+    entities: {
+      battery: { power: "sensor.batt_p", soc: "sensor.batt_soc", invert_state: true },
+      home: { power: "sensor.home_p" },
+    },
+  };
+  const model = computeTelemetry(states, cfg);
+  assert.equal(model.nodes.battery.discharging, true);
+  assert.equal(model.flows.battery_home, true);
+});
