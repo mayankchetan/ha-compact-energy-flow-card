@@ -1,5 +1,5 @@
 /**
- * Compact Energy Flow Card v0.1.0
+ * Compact Energy Flow Card v0.1.1
  * https://github.com/mayankchetan/ha-compact-energy-flow-card
  * License: MIT
  */
@@ -265,14 +265,16 @@ function computeTelemetry(states, config = {}) {
   }
 
   // Primary & secondary text formatting per display_mode
-  function pairText(energyStr, powerStr, fallbackSecondary = "") {
+  function pairText(energyKwh, powerStr) {
+    const energyStr = formatEnergy(energyKwh);
     if (displayMode === "energy") return { primary: energyStr, secondary: "" };
     if (displayMode === "power") return { primary: powerStr || "--", secondary: "" };
-    return { primary: energyStr, secondary: powerStr || fallbackSecondary };
+    if (energyKwh === null && powerStr) return { primary: powerStr, secondary: "" };
+    return { primary: energyStr, secondary: powerStr || "" };
   }
 
-  const solarLabel = pairText(formatEnergy(solarKwh), solarWKnown ? formatPower(solarW) : "");
-  const homeLabel = pairText(formatEnergy(homeKwh), homeW !== null ? formatPower(homeW) : "");
+  const solarLabel = pairText(solarKwh, solarWKnown ? formatPower(solarW) : "");
+  const homeLabel = pairText(homeKwh, homeW !== null ? formatPower(homeW) : "");
 
   // Grid text (keep concise to fit cleanly inside SVG circles)
   let gridPrimary = "--";
@@ -283,17 +285,19 @@ function computeTelemetry(states, config = {}) {
       gridPrimary = `${arrow}${formatPower(gridP.netW)}`;
     }
   } else {
-    if (gridE.inKwh !== null || gridE.outKwh !== null) {
-      if ((gridE.outKwh ?? 0) > 0.01) {
-        gridPrimary = `↓${(gridE.inKwh ?? 0).toFixed(1)} ↑${(gridE.outKwh ?? 0).toFixed(1)}`;
-      } else {
-        gridPrimary = formatEnergy(gridE.inKwh ?? 0);
+    const hasGridE = gridE.inKwh !== null || gridE.outKwh !== null;
+    if (hasGridE) {
+      gridPrimary = (gridE.outKwh ?? 0) > 0.01
+        ? `↓${(gridE.inKwh ?? 0).toFixed(1)} ↑${(gridE.outKwh ?? 0).toFixed(1)}`
+        : formatEnergy(gridE.inKwh ?? 0);
+      if (displayMode === "both" && gridP.netW !== null) {
+        gridSecondary = gridP.netW < -thresholdW
+          ? `← ${formatPower(gridP.netW)}`
+          : formatPower(gridP.netW);
       }
-    }
-    if (displayMode === "both" && gridP.netW !== null) {
-      gridSecondary = gridP.netW < -thresholdW
-        ? `← ${formatPower(gridP.netW)}`
-        : formatPower(gridP.netW);
+    } else if (displayMode === "both" && gridP.netW !== null) {
+      const arrow = gridP.netW < -thresholdW ? "← " : "→ ";
+      gridPrimary = `${arrow}${formatPower(gridP.netW)}`;
     }
   }
 
@@ -597,8 +601,10 @@ function renderCardStyles() {
     .cef-wrap {
       width: 100%;
       height: 100%;
+      min-height: 0;
       display: flex;
-      align-items: center;
+      flex-direction: column;
+      align-items: stretch;
       justify-content: center;
       position: relative;
     }
@@ -608,11 +614,13 @@ function renderCardStyles() {
       color: var(--primary-text-color, #212121);
       padding: 0 4px 4px;
       line-height: 1.2;
+      flex-shrink: 0;
     }
     svg.cef-svg {
       width: 100%;
       height: 100%;
-      max-height: 100%;
+      flex: 1 1 auto;
+      min-height: 0;
       display: block;
       user-select: none;
     }
@@ -666,16 +674,16 @@ function renderCardStyles() {
       .cef-flow-pulse { animation: none; }
     }
     .cef-rate-pill {
-      position: absolute;
-      bottom: 4px;
-      left: 8px;
-      font-size: 10.5px;
+      flex-shrink: 0;
+      align-self: flex-end;
+      margin-top: 2px;
+      font-size: 10px;
       font-weight: 500;
       color: var(--secondary-text-color, #727272);
       background: var(--secondary-background-color, rgba(127, 127, 127, 0.1));
-      padding: 2px 7px;
+      padding: 1px 7px;
       border-radius: 999px;
-      pointer-events: none;
+      line-height: 1.4;
     }
   `;
 }

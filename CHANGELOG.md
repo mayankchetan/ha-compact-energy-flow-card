@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.1.1] - 2026-12-06
+
+### Fixed
+- Placed the optional `rate_entity` tariff pill below the SVG in a flex footer instead of absolute bottom-left positioning so it never overlaps the `Grid` label on compact slots.
+- Promoted live power (`W`/`kW`) to primary text in `display_mode: both` when a node's daily energy total sensor is temporarily `unknown` (for example right after an integration reload).
+
 ## [0.1.0] - 2026-12-06
 
 ### Added

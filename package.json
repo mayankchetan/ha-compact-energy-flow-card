@@ -1,6 +1,6 @@
 {
   "name": "ha-compact-energy-flow-card",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Dynamic, compact Energy, Solar, Grid, Battery, Gas & Water flow card for Home Assistant dashboards and wall tablets.",
   "type": "module",
   "main": "dist/compact-energy-flow-card.js",

@@ -244,14 +244,16 @@ export function computeTelemetry(states, config = {}) {
   }
 
   // Primary & secondary text formatting per display_mode
-  function pairText(energyStr, powerStr, fallbackSecondary = "") {
+  function pairText(energyKwh, powerStr) {
+    const energyStr = formatEnergy(energyKwh);
     if (displayMode === "energy") return { primary: energyStr, secondary: "" };
     if (displayMode === "power") return { primary: powerStr || "--", secondary: "" };
-    return { primary: energyStr, secondary: powerStr || fallbackSecondary };
+    if (energyKwh === null && powerStr) return { primary: powerStr, secondary: "" };
+    return { primary: energyStr, secondary: powerStr || "" };
   }
 
-  const solarLabel = pairText(formatEnergy(solarKwh), solarWKnown ? formatPower(solarW) : "");
-  const homeLabel = pairText(formatEnergy(homeKwh), homeW !== null ? formatPower(homeW) : "");
+  const solarLabel = pairText(solarKwh, solarWKnown ? formatPower(solarW) : "");
+  const homeLabel = pairText(homeKwh, homeW !== null ? formatPower(homeW) : "");
 
   // Grid text (keep concise to fit cleanly inside SVG circles)
   let gridPrimary = "--";
@@ -262,17 +264,19 @@ export function computeTelemetry(states, config = {}) {
       gridPrimary = `${arrow}${formatPower(gridP.netW)}`;
     }
   } else {
-    if (gridE.inKwh !== null || gridE.outKwh !== null) {
-      if ((gridE.outKwh ?? 0) > 0.01) {
-        gridPrimary = `↓${(gridE.inKwh ?? 0).toFixed(1)} ↑${(gridE.outKwh ?? 0).toFixed(1)}`;
-      } else {
-        gridPrimary = formatEnergy(gridE.inKwh ?? 0);
+    const hasGridE = gridE.inKwh !== null || gridE.outKwh !== null;
+    if (hasGridE) {
+      gridPrimary = (gridE.outKwh ?? 0) > 0.01
+        ? `↓${(gridE.inKwh ?? 0).toFixed(1)} ↑${(gridE.outKwh ?? 0).toFixed(1)}`
+        : formatEnergy(gridE.inKwh ?? 0);
+      if (displayMode === "both" && gridP.netW !== null) {
+        gridSecondary = gridP.netW < -thresholdW
+          ? `← ${formatPower(gridP.netW)}`
+          : formatPower(gridP.netW);
       }
-    }
-    if (displayMode === "both" && gridP.netW !== null) {
-      gridSecondary = gridP.netW < -thresholdW
-        ? `← ${formatPower(gridP.netW)}`
-        : formatPower(gridP.netW);
+    } else if (displayMode === "both" && gridP.netW !== null) {
+      const arrow = gridP.netW < -thresholdW ? "← " : "→ ";
+      gridPrimary = `${arrow}${formatPower(gridP.netW)}`;
     }
   }
 

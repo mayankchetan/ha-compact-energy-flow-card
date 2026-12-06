@@ -84,8 +84,10 @@ export function renderCardStyles() {
     .cef-wrap {
       width: 100%;
       height: 100%;
+      min-height: 0;
       display: flex;
-      align-items: center;
+      flex-direction: column;
+      align-items: stretch;
       justify-content: center;
       position: relative;
     }
@@ -95,11 +97,13 @@ export function renderCardStyles() {
       color: var(--primary-text-color, #212121);
       padding: 0 4px 4px;
       line-height: 1.2;
+      flex-shrink: 0;
     }
     svg.cef-svg {
       width: 100%;
       height: 100%;
-      max-height: 100%;
+      flex: 1 1 auto;
+      min-height: 0;
       display: block;
       user-select: none;
     }
@@ -153,16 +157,16 @@ export function renderCardStyles() {
       .cef-flow-pulse { animation: none; }
     }
     .cef-rate-pill {
-      position: absolute;
-      bottom: 4px;
-      left: 8px;
-      font-size: 10.5px;
+      flex-shrink: 0;
+      align-self: flex-end;
+      margin-top: 2px;
+      font-size: 10px;
       font-weight: 500;
       color: var(--secondary-text-color, #727272);
       background: var(--secondary-background-color, rgba(127, 127, 127, 0.1));
-      padding: 2px 7px;
+      padding: 1px 7px;
       border-radius: 999px;
-      pointer-events: none;
+      line-height: 1.4;
     }
   `;
 }

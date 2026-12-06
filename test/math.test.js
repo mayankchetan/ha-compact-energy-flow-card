@@ -78,3 +78,29 @@ test("computeTelemetry flips battery sign cleanly when invert_state is true", ()
   assert.equal(model.nodes.battery.discharging, true);
   assert.equal(model.flows.battery_home, true);
 });
+
+test("computeTelemetry promotes live power to primary when daily energy is unknown in both mode", () => {
+  const states = {
+    "sensor.solar_kwh": { state: "unknown", attributes: { unit_of_measurement: "kWh" } },
+    "sensor.solar_w": { state: "633", attributes: { unit_of_measurement: "W" } },
+    "sensor.grid_kwh": { state: "unknown", attributes: { unit_of_measurement: "kWh" } },
+    "sensor.grid_w": { state: "695", attributes: { unit_of_measurement: "W" } },
+    "sensor.home_kwh": { state: "unknown", attributes: { unit_of_measurement: "kWh" } },
+    "sensor.home_w": { state: "695", attributes: { unit_of_measurement: "W" } },
+  };
+  const cfg = {
+    display_mode: "both",
+    entities: {
+      solar: { energy: "sensor.solar_kwh", power: "sensor.solar_w" },
+      grid: { energy_in: "sensor.grid_kwh", power: "sensor.grid_w" },
+      home: { energy: "sensor.home_kwh", power: "sensor.home_w" },
+    },
+  };
+  const model = computeTelemetry(states, cfg);
+  assert.equal(model.nodes.solar.primary, "633 W");
+  assert.equal(model.nodes.solar.secondary, "");
+  assert.equal(model.nodes.grid.primary, "→ 695 W");
+  assert.equal(model.nodes.grid.secondary, "");
+  assert.equal(model.nodes.home.primary, "695 W");
+  assert.equal(model.nodes.home.secondary, "");
+});

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { computeTelemetry } from "../src/math.js";
 import { computeLayout } from "../src/layout.js";
-import { renderFlowSvg } from "../src/render.js";
+import { renderCardStyles, renderFlowSvg } from "../src/render.js";
 
 const SAMPLE_CONFIG = {
   rate_entity: "sensor.rate",
@@ -66,4 +66,11 @@ test("renderFlowSvg supports energy-only and power-only display modes", () => {
   const powerSvg = renderFlowSvg(powerModel, layout);
   assert.ok(powerSvg.includes("500 W"));
   assert.ok(!powerSvg.includes("2.40 kWh"));
+});
+
+test("renderCardStyles keeps rate pill in flex flow instead of overlapping node labels", () => {
+  const css = renderCardStyles();
+  const pillBlock = css.slice(css.indexOf(".cef-rate-pill"));
+  assert.ok(!pillBlock.includes("position: absolute"), "rate pill must not float over SVG labels");
+  assert.match(css, /flex-direction:\s*column/);
 });
