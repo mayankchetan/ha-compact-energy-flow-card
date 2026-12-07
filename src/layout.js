@@ -29,28 +29,33 @@ export function computeLayout({ width = 395, height = 184, active = {}, layout =
       : (aspect >= 1.35 ? "compact" : "stacked");
 
   if (mode === "compact") {
-    const r = 35;
-    const vbWidth = hasRight ? 380 : 272;
-    const vbHeight = 216;
-    const col1 = hasRight ? 62 : 68;
-    const col2 = hasRight ? 190 : 204;
-    const col3 = 318;
+    const r = 40;
+    const vbHeight = 208;
+    const targetAspect = hasRight
+      ? Math.min(2.25, Math.max(1.65, aspect))
+      : Math.min(1.6, Math.max(1.2, aspect));
+    const vbWidth = Math.round(vbHeight * targetAspect);
+    const padX = hasRight ? 50 : 52;
+    const col1 = padX;
+    const col2 = hasRight ? Math.round(vbWidth / 2) : vbWidth - padX;
+    const col3 = vbWidth - padX;
+    const midY = Math.round(vbHeight / 2);
     const rowTop = 58;
-    const rowBot = 158;
+    const rowBot = 150;
 
     const nodes = {};
-    if (active.solar) nodes.solar = { cx: col1, cy: active.grid ? rowTop : 108, labelPos: "top" };
-    if (active.grid) nodes.grid = { cx: col1, cy: active.solar ? rowBot : 108, labelPos: "bottom" };
-    if (active.home) nodes.home = { cx: col2, cy: active.battery ? rowTop : 108, labelPos: "top" };
-    if (active.battery) nodes.battery = { cx: col2, cy: active.home ? rowBot : 108, labelPos: "bottom" };
+    if (active.solar) nodes.solar = { cx: col1, cy: active.grid ? rowTop : midY, labelPos: "top" };
+    if (active.grid) nodes.grid = { cx: col1, cy: active.solar ? rowBot : midY, labelPos: "bottom" };
+    if (active.home) nodes.home = { cx: col2, cy: active.battery ? rowTop : midY, labelPos: "top" };
+    if (active.battery) nodes.battery = { cx: col2, cy: active.home ? rowBot : midY, labelPos: "bottom" };
 
     if (active.gas && active.water) {
       nodes.gas = { cx: col3, cy: rowTop, labelPos: "top" };
       nodes.water = { cx: col3, cy: rowBot, labelPos: "bottom" };
     } else if (active.gas) {
-      nodes.gas = { cx: col3, cy: 108, labelPos: "top" };
+      nodes.gas = { cx: col3, cy: midY, labelPos: "top" };
     } else if (active.water) {
-      nodes.water = { cx: col3, cy: 108, labelPos: "bottom" };
+      nodes.water = { cx: col3, cy: midY, labelPos: "bottom" };
     }
 
     const edges = {};

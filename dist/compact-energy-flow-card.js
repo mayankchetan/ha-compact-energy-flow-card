@@ -1,5 +1,5 @@
 /**
- * Compact Energy Flow Card v0.1.1
+ * Compact Energy Flow Card v0.1.2
  * https://github.com/mayankchetan/ha-compact-energy-flow-card
  * License: MIT
  */
@@ -400,28 +400,33 @@ function computeLayout({ width = 395, height = 184, active = {}, layout = "auto"
       : (aspect >= 1.35 ? "compact" : "stacked");
 
   if (mode === "compact") {
-    const r = 35;
-    const vbWidth = hasRight ? 380 : 272;
-    const vbHeight = 216;
-    const col1 = hasRight ? 62 : 68;
-    const col2 = hasRight ? 190 : 204;
-    const col3 = 318;
+    const r = 40;
+    const vbHeight = 208;
+    const targetAspect = hasRight
+      ? Math.min(2.25, Math.max(1.65, aspect))
+      : Math.min(1.6, Math.max(1.2, aspect));
+    const vbWidth = Math.round(vbHeight * targetAspect);
+    const padX = hasRight ? 50 : 52;
+    const col1 = padX;
+    const col2 = hasRight ? Math.round(vbWidth / 2) : vbWidth - padX;
+    const col3 = vbWidth - padX;
+    const midY = Math.round(vbHeight / 2);
     const rowTop = 58;
-    const rowBot = 158;
+    const rowBot = 150;
 
     const nodes = {};
-    if (active.solar) nodes.solar = { cx: col1, cy: active.grid ? rowTop : 108, labelPos: "top" };
-    if (active.grid) nodes.grid = { cx: col1, cy: active.solar ? rowBot : 108, labelPos: "bottom" };
-    if (active.home) nodes.home = { cx: col2, cy: active.battery ? rowTop : 108, labelPos: "top" };
-    if (active.battery) nodes.battery = { cx: col2, cy: active.home ? rowBot : 108, labelPos: "bottom" };
+    if (active.solar) nodes.solar = { cx: col1, cy: active.grid ? rowTop : midY, labelPos: "top" };
+    if (active.grid) nodes.grid = { cx: col1, cy: active.solar ? rowBot : midY, labelPos: "bottom" };
+    if (active.home) nodes.home = { cx: col2, cy: active.battery ? rowTop : midY, labelPos: "top" };
+    if (active.battery) nodes.battery = { cx: col2, cy: active.home ? rowBot : midY, labelPos: "bottom" };
 
     if (active.gas && active.water) {
       nodes.gas = { cx: col3, cy: rowTop, labelPos: "top" };
       nodes.water = { cx: col3, cy: rowBot, labelPos: "bottom" };
     } else if (active.gas) {
-      nodes.gas = { cx: col3, cy: 108, labelPos: "top" };
+      nodes.gas = { cx: col3, cy: midY, labelPos: "top" };
     } else if (active.water) {
-      nodes.water = { cx: col3, cy: 108, labelPos: "bottom" };
+      nodes.water = { cx: col3, cy: midY, labelPos: "bottom" };
     }
 
     const edges = {};
@@ -573,7 +578,7 @@ function renderHomeRing(cx, cy, r, shares) {
   return segs
     .map(
       (s) =>
-        `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${s.color}" stroke-width="3.2" ` +
+        `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${s.color}" stroke-width="3.6" ` +
         `stroke-dasharray="${s.len.toFixed(2)} ${(circ - s.len).toFixed(2)}" ` +
         `stroke-dashoffset="${(-s.offset).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})"/>`
     )
@@ -591,7 +596,7 @@ function renderCardStyles() {
       display: flex;
       flex-direction: column;
       justify-content: center;
-      padding: 8px 10px;
+      padding: 4px 6px;
       box-sizing: border-box;
       overflow: hidden;
       position: relative;
@@ -625,20 +630,20 @@ function renderCardStyles() {
       user-select: none;
     }
     .cef-node-label {
-      font-size: 11px;
-      font-weight: 500;
+      font-size: 12px;
+      font-weight: 600;
       fill: var(--secondary-text-color, #727272);
       font-family: var(--ha-font-family-body, Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
     }
     .cef-val-primary {
-      font-size: 10.5px;
-      font-weight: 600;
+      font-size: 12px;
+      font-weight: 700;
       fill: var(--primary-text-color, #212121);
       font-family: var(--ha-font-family-body, Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
     }
     .cef-val-secondary {
-      font-size: 9px;
-      font-weight: 500;
+      font-size: 10px;
+      font-weight: 600;
       fill: var(--secondary-text-color, #727272);
       font-family: var(--ha-font-family-body, Roboto, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif);
     }
@@ -646,7 +651,7 @@ function renderCardStyles() {
       cursor: pointer;
     }
     .cef-node-hit:hover .cef-circle-bg {
-      stroke-width: 3px;
+      stroke-width: 3.2px;
     }
     .cef-flow-idle {
       fill: none;
@@ -656,12 +661,12 @@ function renderCardStyles() {
     }
     .cef-flow-active {
       fill: none;
-      stroke-width: 2.2;
+      stroke-width: 2.6;
       stroke-linecap: round;
     }
     .cef-flow-pulse {
       fill: none;
-      stroke-width: 2.8;
+      stroke-width: 3.4;
       stroke-linecap: round;
       stroke-dasharray: 5 16;
       animation: cef-dash 2.2s linear infinite;
@@ -676,14 +681,14 @@ function renderCardStyles() {
     .cef-rate-pill {
       flex-shrink: 0;
       align-self: flex-end;
-      margin-top: 2px;
+      margin-top: 0;
       font-size: 10px;
       font-weight: 500;
       color: var(--secondary-text-color, #727272);
       background: var(--secondary-background-color, rgba(127, 127, 127, 0.1));
-      padding: 1px 7px;
+      padding: 1px 6px;
       border-radius: 999px;
-      line-height: 1.4;
+      line-height: 1.25;
     }
   `;
 }
@@ -719,16 +724,23 @@ function renderFlowSvg(model, layout, options = {}) {
         stroke = info.charging ? NODE_COLORS.batteryIn : NODE_COLORS.batteryOut;
       }
 
-      const labelY = labelPos === "top" ? cy - r - 7 : cy + r + 13;
+      const labelY = labelPos === "top" ? cy - r - 6 : cy + r + 13;
       const iconPath = ICONS[key] || "";
       const hasSecondary = Boolean(info.secondary);
-      const iconY = hasSecondary ? cy - 22 : cy - 20;
-      const primY = hasSecondary ? cy + 7 : cy + 11;
-      const secY = cy + 20;
+      const large = r >= 38;
+      const iconScale = large ? 0.85 : 0.75;
+      const iconHalf = large ? 10.2 : 9;
+      const iconY = large
+        ? (hasSecondary ? cy - 28 : cy - 23)
+        : (hasSecondary ? cy - 22 : cy - 20);
+      const primY = large
+        ? (hasSecondary ? cy + 8 : cy + 12)
+        : (hasSecondary ? cy + 7 : cy + 11);
+      const secY = large ? cy + 23 : cy + 20;
 
       const ringMarkup = key === "home"
         ? renderHomeRing(cx, cy, r, model.shares)
-        : `<circle class="cef-circle-bg" cx="${cx}" cy="${cy}" r="${r}" fill="var(--ha-card-background, var(--card-background-color, #ffffff))" stroke="${stroke}" stroke-width="2.4"/>`;
+        : `<circle class="cef-circle-bg" cx="${cx}" cy="${cy}" r="${r}" fill="var(--ha-card-background, var(--card-background-color, #ffffff))" stroke="${stroke}" stroke-width="2.8"/>`;
 
       const homeBg = key === "home"
         ? `<circle cx="${cx}" cy="${cy}" r="${r}" fill="var(--ha-card-background, var(--card-background-color, #ffffff))"/>`
@@ -743,7 +755,7 @@ function renderFlowSvg(model, layout, options = {}) {
           ${homeBg}
           ${ringMarkup}
           <text class="cef-node-label" x="${cx}" y="${labelY}" text-anchor="middle">${esc(info.title)}</text>
-          <g transform="translate(${cx - 9}, ${iconY}) scale(0.75)">
+          <g transform="translate(${cx - iconHalf}, ${iconY}) scale(${iconScale})">
             <path d="${iconPath}" fill="${stroke}"/>
           </g>
           <text class="cef-val-primary" x="${cx}" y="${primY}" text-anchor="middle">${esc(info.primary)}</text>

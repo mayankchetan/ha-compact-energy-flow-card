@@ -65,3 +65,11 @@ test("compact layout narrows viewBox when neither gas nor water is configured", 
   assert.equal(electricOnly.nodes.gas, undefined);
   assert.equal(electricOnly.nodes.water, undefined);
 });
+
+test("compact layout scales viewBox width for wider containers and uses r >= 40", () => {
+  const active = { solar: true, grid: true, battery: true, home: true, gas: true, water: true };
+  const tallCompact = computeLayout({ width: 395, height: 248, active });
+  const wideCompact = computeLayout({ width: 500, height: 200, active });
+  assert.ok(tallCompact.r >= 40 && wideCompact.r >= 40);
+  assert.ok(wideCompact.vbWidth > tallCompact.vbWidth);
+});
