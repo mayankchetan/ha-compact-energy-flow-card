@@ -11,55 +11,95 @@ function esc(str) {
     .replace(/"/g, "&quot;");
 }
 
-const NODE_COLORS = {
-  solar: "var(--energy-solar-color, #ff9800)",
-  grid: "var(--energy-grid-consumption-color, #488fc2)",
-  gridReturn: "var(--energy-grid-return-color, #8353d1)",
-  batteryIn: "var(--energy-battery-in-color, #f06292)",
-  batteryOut: "var(--energy-battery-out-color, #4db6ac)",
-  home: "var(--primary-color, #488fc2)",
-  gas: "var(--energy-gas-color, #8e021b)",
-  water: "var(--energy-water-color, #00bcd4)",
+const PALETTES = {
+  ha: {
+    solar: "var(--energy-solar-color, #ff9800)",
+    grid: "var(--energy-grid-consumption-color, #488fc2)",
+    gridReturn: "var(--energy-grid-return-color, #8353d1)",
+    batteryIn: "var(--energy-battery-in-color, #f06292)",
+    batteryOut: "var(--energy-battery-out-color, #4db6ac)",
+    home: "var(--primary-color, #488fc2)",
+    gas: "var(--energy-gas-color, #8e021b)",
+    water: "var(--energy-water-color, #00bcd4)",
+  },
+  high_contrast: {
+    solar: "#FFB300",
+    grid: "#3B82F6",
+    gridReturn: "#A855F7",
+    batteryIn: "#EC4899",
+    batteryOut: "#22C55E",
+    home: "var(--primary-text-color, #E2E8F0)",
+    gas: "#F43F5E",
+    water: "#22D3EE",
+  },
 };
 
-const EDGE_COLORS = {
-  solar_home: NODE_COLORS.solar,
-  solar_battery: NODE_COLORS.solar,
-  solar_grid: NODE_COLORS.gridReturn,
-  grid_home: NODE_COLORS.grid,
-  grid_battery: NODE_COLORS.batteryIn,
-  battery_home: NODE_COLORS.batteryOut,
-  gas_home: NODE_COLORS.gas,
-  water_home: NODE_COLORS.water,
-};
+function getPalette(colorScheme = "ha") {
+  return PALETTES[colorScheme] || PALETTES.ha;
+}
 
-function renderHomeRing(cx, cy, r, shares) {
+function getEdgeColors(palette) {
+  return {
+    solar_home: palette.solar,
+    solar_battery: palette.solar,
+    solar_grid: palette.gridReturn,
+    grid_home: palette.grid,
+    grid_battery: palette.batteryIn,
+    battery_home: palette.batteryOut,
+    gas_home: palette.gas,
+    water_home: palette.water,
+  };
+}
+
+function renderHomeRing(cx, cy, r, shares, palette = PALETTES.ha) {
   const circ = 2 * Math.PI * r;
-  const sLen = Math.max(0, shares.solar) * circ;
-  const bLen = Math.max(0, shares.battery) * circ;
-  const gLen = Math.max(0, circ - sLen - bLen);
+  const strokeWidth = 5.2;
+  const raw = [
+    { key: "solar", share: Math.max(0, shares.solar || 0), color: palette.solar },
+    { key: "battery", share: Math.max(0, shares.battery || 0), color: palette.batteryOut },
+    { key: "grid", share: Math.max(0, shares.grid || 0), color: palette.grid },
+    { key: "gas", share: Math.max(0, shares.gas || 0), color: palette.gas },
+  ].filter((s) => s.share > 0.002);
 
-  const segs = [];
+  if (raw.length === 0) {
+    return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${palette.grid}" stroke-width="${strokeWidth}"/>`;
+  }
+  if (raw.length === 1) {
+    return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${raw[0].color}" stroke-width="${strokeWidth}"/>`;
+  }
+
+  const gap = 3.2;
+  const minSeg = 4.5;
+  const avail = Math.max(1, circ - gap * raw.length);
+  const totalShare = raw.reduce((sum, s) => sum + s.share, 0) || 1;
+  let lens = raw.map((s) => (s.share / totalShare) * avail);
+
+  let deficit = 0;
+  let surplusTotal = 0;
+  for (let i = 0; i < lens.length; i++) {
+    if (lens[i] < minSeg) {
+      deficit += minSeg - lens[i];
+      lens[i] = minSeg;
+    } else {
+      surplusTotal += lens[i] - minSeg;
+    }
+  }
+  if (deficit > 0 && surplusTotal > 0) {
+    const scale = Math.min(1, deficit / surplusTotal);
+    lens = lens.map((l) => (l > minSeg ? l - (l - minSeg) * scale : l));
+  }
+
   let offset = 0;
-  if (sLen > 0.5) {
-    segs.push({ len: sLen, offset, color: NODE_COLORS.solar });
-    offset += sLen;
-  }
-  if (bLen > 0.5) {
-    segs.push({ len: bLen, offset, color: NODE_COLORS.batteryOut });
-    offset += bLen;
-  }
-  if (gLen > 0.5) {
-    segs.push({ len: gLen, offset, color: NODE_COLORS.grid });
-  }
-
-  return segs
-    .map(
-      (s) =>
-        `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${s.color}" stroke-width="3.6" ` +
-        `stroke-dasharray="${s.len.toFixed(2)} ${(circ - s.len).toFixed(2)}" ` +
-        `stroke-dashoffset="${(-s.offset).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})"/>`
-    )
+  return raw
+    .map((s, i) => {
+      const len = lens[i];
+      const markup =
+        `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${s.color}" stroke-width="${strokeWidth}" ` +
+        `stroke-dasharray="${len.toFixed(2)} ${(circ - len).toFixed(2)}" ` +
+        `stroke-dashoffset="${(-offset).toFixed(2)}" transform="rotate(-90 ${cx} ${cy})"/>`;
+      offset += len + gap;
+      return markup;
+    })
     .join("");
 }
 
@@ -156,10 +196,47 @@ export function renderCardStyles() {
     @media (prefers-reduced-motion: reduce) {
       .cef-flow-pulse { animation: none; }
     }
+    .cef-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-shrink: 0;
+      padding: 2px 2px 0;
+    }
+    .cef-legend {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+      overflow: hidden;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--secondary-text-color, #9ca3af);
+      line-height: 1.25;
+      min-width: 0;
+    }
+    .cef-legend-total {
+      color: var(--primary-text-color, #212121);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .cef-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      white-space: nowrap;
+    }
+    .cef-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: inline-block;
+    }
     .cef-rate-pill {
       flex-shrink: 0;
-      align-self: flex-end;
-      margin-top: 0;
+      margin-left: auto;
       font-size: 10px;
       font-weight: 500;
       color: var(--secondary-text-color, #727272);
@@ -167,21 +244,60 @@ export function renderCardStyles() {
       padding: 1px 6px;
       border-radius: 999px;
       line-height: 1.25;
+      white-space: nowrap;
     }
   `;
+}
+
+/**
+ * Render compact single-line HTML share legend for the footer.
+ */
+export function renderShareLegend(model, options = {}) {
+  const { colorScheme = "ha" } = options;
+  const palette = getPalette(colorScheme);
+  const shares = model.shares || {};
+  const entries = [
+    { key: "gas", label: "Gas", share: Math.max(0, shares.gas || 0), color: palette.gas },
+    { key: "solar", label: "Solar", share: Math.max(0, shares.solar || 0), color: palette.solar },
+    { key: "battery", label: "Batt", share: Math.max(0, shares.battery || 0), color: palette.batteryOut },
+    { key: "grid", label: "Grid", share: Math.max(0, shares.grid || 0), color: palette.grid },
+  ]
+    .filter((item) => item.share >= 0.005)
+    .sort((a, b) => b.share - a.share);
+
+  if (entries.length === 0) return "";
+
+  const totalPrefix =
+    model.ringMode === "total_energy" && model.totalEnergyLabel
+      ? `<span class="cef-legend-total">${esc(model.totalEnergyLabel)} ·</span>`
+      : "";
+
+  const items = entries
+    .map(
+      (item) =>
+        `<span class="cef-legend-item">` +
+        `<span class="cef-dot" style="background:${item.color}"></span>` +
+        `${esc(item.label)} ${Math.round(item.share * 100)}%` +
+        `</span>`
+    )
+    .join("");
+
+  return `<div class="cef-legend">${totalPrefix}${items}</div>`;
 }
 
 /**
  * Render pure SVG markup string for the energy flow diagram.
  */
 export function renderFlowSvg(model, layout, options = {}) {
-  const { animate = true, clickable = false } = options;
+  const { animate = true, clickable = false, colorScheme = "ha" } = options;
+  const palette = getPalette(colorScheme);
+  const edgeColors = getEdgeColors(palette);
   const { vbWidth, vbHeight, r, nodes, edges } = layout;
 
   const edgeSvg = Object.entries(edges)
     .map(([key, d]) => {
       const active = Boolean(model.flows[key]);
-      const color = EDGE_COLORS[key] || NODE_COLORS.grid;
+      const color = edgeColors[key] || palette.grid;
       if (!active) {
         return `<path class="cef-flow-idle" d="${d}"/>`;
       }
@@ -196,10 +312,10 @@ export function renderFlowSvg(model, layout, options = {}) {
     .map(([key, pos]) => {
       const info = model.nodes[key] || { title: key, primary: "--", secondary: "" };
       const { cx, cy, labelPos } = pos;
-      let stroke = NODE_COLORS[key] || NODE_COLORS.grid;
-      if (key === "grid" && info.exporting) stroke = NODE_COLORS.gridReturn;
+      let stroke = palette[key] || palette.grid;
+      if (key === "grid" && info.exporting) stroke = palette.gridReturn;
       if (key === "battery") {
-        stroke = info.charging ? NODE_COLORS.batteryIn : NODE_COLORS.batteryOut;
+        stroke = info.charging ? palette.batteryIn : palette.batteryOut;
       }
 
       const labelY = labelPos === "top" ? cy - r - 6 : cy + r + 13;
@@ -217,7 +333,7 @@ export function renderFlowSvg(model, layout, options = {}) {
       const secY = large ? cy + 23 : cy + 20;
 
       const ringMarkup = key === "home"
-        ? renderHomeRing(cx, cy, r, model.shares)
+        ? renderHomeRing(cx, cy, r, model.shares, palette)
         : `<circle class="cef-circle-bg" cx="${cx}" cy="${cy}" r="${r}" fill="var(--ha-card-background, var(--card-background-color, #ffffff))" stroke="${stroke}" stroke-width="2.8"/>`;
 
       const homeBg = key === "home"

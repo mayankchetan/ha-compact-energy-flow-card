@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { computeTelemetry } from "../src/math.js";
 import { computeLayout } from "../src/layout.js";
-import { renderCardStyles, renderFlowSvg } from "../src/render.js";
+import { renderCardStyles, renderFlowSvg, renderShareLegend } from "../src/render.js";
 
 const SAMPLE_CONFIG = {
   rate_entity: "sensor.rate",
@@ -73,4 +73,29 @@ test("renderCardStyles keeps rate pill in flex flow instead of overlapping node 
   const pillBlock = css.slice(css.indexOf(".cef-rate-pill"));
   assert.ok(!pillBlock.includes("position: absolute"), "rate pill must not float over SVG labels");
   assert.match(css, /flex-direction:\s*column/);
+});
+
+test("renderFlowSvg supports high_contrast segmented Home ring and share legend", () => {
+  const cfg = {
+    ...SAMPLE_CONFIG,
+    ring_mode: "total_energy",
+    color_scheme: "high_contrast",
+    show_share_legend: true,
+    gas_mj_per_unit: 0.89,
+  };
+  const model = computeTelemetry(SAMPLE_STATES, cfg);
+  const layout = computeLayout({ width: 395, height: 184, active: model.active });
+  const svg = renderFlowSvg(model, layout, { colorScheme: "high_contrast" });
+  assert.ok(svg.includes("#F43F5E"));
+  assert.ok(svg.includes("#3B82F6"));
+  assert.ok(svg.includes("#FFB300"));
+  assert.ok(svg.includes("#22D3EE"));
+  assert.ok(svg.includes('stroke-width="5.2"'));
+
+  const legend = renderShareLegend(model, { colorScheme: "high_contrast" });
+  assert.ok(legend.includes("cef-legend"));
+  assert.ok(legend.includes("MJ"));
+  assert.ok(legend.includes("Gas"));
+  assert.ok(legend.includes("#F43F5E"));
+  assert.ok(!legend.includes("Water"));
 });

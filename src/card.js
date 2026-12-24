@@ -3,7 +3,7 @@
  */
 import { computeTelemetry } from "./math.js";
 import { computeLayout } from "./layout.js";
-import { renderCardStyles, renderFlowSvg } from "./render.js";
+import { renderCardStyles, renderFlowSvg, renderShareLegend } from "./render.js";
 
 function collectWatchedEntities(config) {
   const out = new Set();
@@ -58,6 +58,10 @@ export class CompactEnergyFlowCard extends HTMLElement {
       animate: true,
       clickable_entities: false,
       min_flow_watts: 15,
+      ring_mode: "electric",
+      color_scheme: "ha",
+      show_share_legend: false,
+      gas_mj_per_unit: null,
       ...config,
     };
     this._watched = collectWatchedEntities(this._config);
@@ -143,15 +147,22 @@ export class CompactEnergyFlowCard extends HTMLElement {
     const svg = renderFlowSvg(model, layout, {
       animate: this._config.animate !== false,
       clickable: Boolean(this._config.clickable_entities),
+      colorScheme: this._config.color_scheme || "ha",
     });
     const titleHtml = this._config.title
       ? `<div class="cef-title">${String(this._config.title).replace(/</g, "&lt;")}</div>`
       : "";
+    const legendHtml = this._config.show_share_legend
+      ? renderShareLegend(model, { colorScheme: this._config.color_scheme || "ha" })
+      : "";
     const rateHtml = model.rateLabel
       ? `<div class="cef-rate-pill">${model.rateLabel}</div>`
       : "";
+    const footerHtml = legendHtml || rateHtml
+      ? `<div class="cef-footer">${legendHtml}${rateHtml}</div>`
+      : "";
 
-    this.shadowRoot.innerHTML = `<style>${renderCardStyles()}</style><ha-card>${titleHtml}<div class="cef-wrap">${svg}${rateHtml}</div></ha-card>`;
+    this.shadowRoot.innerHTML = `<style>${renderCardStyles()}</style><ha-card>${titleHtml}<div class="cef-wrap">${svg}${footerHtml}</div></ha-card>`;
 
     if (this._config.clickable_entities) {
       this.shadowRoot.querySelectorAll(".cef-node-hit[data-entity]").forEach((el) => {

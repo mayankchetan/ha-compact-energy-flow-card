@@ -8,13 +8,13 @@
       --secondary-text-color: #9ca3af;
       --divider-color: #2e2e32;
       --primary-color: #488fc2;
-      --energy-solar-color: #ff9800;
-      --energy-grid-consumption-color: #488fc2;
-      --energy-grid-return-color: #8353d1;
-      --energy-battery-in-color: #f06292;
-      --energy-battery-out-color: #4db6ac;
-      --energy-gas-color: #c62828;
-      --energy-water-color: #00acc1;
+      --energy-solar-color: #FFB300;
+      --energy-grid-consumption-color: #3B82F6;
+      --energy-grid-return-color: #A855F7;
+      --energy-battery-in-color: #EC4899;
+      --energy-battery-out-color: #22C55E;
+      --energy-gas-color: #F43F5E;
+      --energy-water-color: #22D3EE;
     }
     
     :host {
@@ -108,10 +108,47 @@
     @media (prefers-reduced-motion: reduce) {
       .cef-flow-pulse { animation: none; }
     }
+    .cef-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      flex-shrink: 0;
+      padding: 2px 2px 0;
+    }
+    .cef-legend {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: nowrap;
+      overflow: hidden;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--secondary-text-color, #9ca3af);
+      line-height: 1.25;
+      min-width: 0;
+    }
+    .cef-legend-total {
+      color: var(--primary-text-color, #212121);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .cef-legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      white-space: nowrap;
+    }
+    .cef-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: inline-block;
+    }
     .cef-rate-pill {
       flex-shrink: 0;
-      align-self: flex-end;
-      margin-top: 0;
+      margin-left: auto;
       font-size: 10px;
       font-weight: 500;
       color: var(--secondary-text-color, #727272);
@@ -119,6 +156,7 @@
       padding: 1px 6px;
       border-radius: 999px;
       line-height: 1.25;
+      white-space: nowrap;
     }
   
     .preview-heading {
@@ -140,13 +178,13 @@
   <rect x="20" y="20" width="468" height="290" rx="16" fill="#1c1c1e" stroke="#2e2e32" stroke-width="1.2"/>
   <text class="preview-heading" x="38" y="45">Compact Landscape (rows: 3 / wall tablet)</text>
   <svg x="30" y="54" width="448" height="236" viewBox="0 0 397 208" preserveAspectRatio="xMidYMid meet">
-    <path class="cef-flow-active" d="M 90 58 C 124.5 58, 124.5 58, 159 58" stroke="var(--energy-solar-color, #ff9800)" opacity="0.55"/><path class="cef-flow-active" d="M 90 68 C 124.5 68, 124.5 140, 159 140" stroke="var(--energy-solar-color, #ff9800)" opacity="0.55"/><path class="cef-flow-active" d="M 50 98 C 50 104, 50 104, 50 110" stroke="var(--energy-grid-return-color, #8353d1)" opacity="0.55"/><path class="cef-flow-idle" d="M 90 140 C 124.5 140, 124.5 68, 159 68"/><path class="cef-flow-idle" d="M 90 150 C 124.5 150, 124.5 150, 159 150"/><path class="cef-flow-idle" d="M 199 110 C 199 104, 199 104, 199 98"/><path class="cef-flow-active" d="M 307 58 C 273 58, 273 58, 239 58" stroke="var(--energy-gas-color, #8e021b)" opacity="0.55"/><path class="cef-flow-active" d="M 307 150 C 273 150, 273 70, 239 70" stroke="var(--energy-water-color, #00bcd4)" opacity="0.55"/>
+    <path class="cef-flow-active" d="M 90 58 C 124.5 58, 124.5 58, 159 58" stroke="#FFB300" opacity="0.55"/><path class="cef-flow-active" d="M 90 68 C 124.5 68, 124.5 140, 159 140" stroke="#FFB300" opacity="0.55"/><path class="cef-flow-active" d="M 50 98 C 50 104, 50 104, 50 110" stroke="#A855F7" opacity="0.55"/><path class="cef-flow-idle" d="M 90 140 C 124.5 140, 124.5 68, 159 68"/><path class="cef-flow-idle" d="M 90 150 C 124.5 150, 124.5 150, 159 150"/><path class="cef-flow-idle" d="M 199 110 C 199 104, 199 104, 199 98"/><path class="cef-flow-active" d="M 307 58 C 273 58, 273 58, 239 58" stroke="#F43F5E" opacity="0.55"/><path class="cef-flow-active" d="M 307 150 C 273 150, 273 70, 239 70" stroke="#22D3EE" opacity="0.55"/>
         <g data-node="solar">
           
-          <circle class="cef-circle-bg" cx="50" cy="58" r="40" fill="var(--ha-card-background, var(--card-background-color, #ffffff))" stroke="var(--energy-solar-color, #ff9800)" stroke-width="2.8"/>
+          <circle class="cef-circle-bg" cx="50" cy="58" r="40" fill="var(--ha-card-background, var(--card-background-color, #ffffff))" stroke="#FFB300" stroke-width="2.8"/>
           <text class="cef-node-label" x="50" y="12" text-anchor="middle">Solar</text>
           <g transform="translate(39.8, 30) scale(0.85)">
-            <path d="M12,7A5,5 0 0,1 17,12A5,5 0 0,1 12,17A5,5 0 0,1 7,12A5,5 0 0,1 12,7M12,9A3,3 0 0,0 9,12A3,3 0 0,0 12,15A3,3 0 0,0 15,12A3,3 0 0,0 12,9M12,2L14.39,5.42C13.65,5.15 12.84,5 12,5C11.16,5 10.35,5.15 9.61,5.42L12,2M3.34,7L7.5,6.65C6.9,7.16 6.36,7.78 5.94,8.5C5.5,9.24 5.25,10 5.11,10.79L3.34,7M3.36,17L5.12,13.23C5.26,14 5.53,14.78 5.95,15.5C6.37,16.24 6.91,16.86 7.5,17.37L3.36,17M20.65,7L18.88,10.79C18.74,10 18.47,9.23 18.05,8.5C17.63,7.78 17.1,7.15 16.5,6.64L20.65,7M20.64,17L16.5,17.36C17.09,16.85 17.62,16.22 18.04,15.5C18.46,14.77 18.73,14 18.87,13.21L20.64,17M12,22L9.59,18.56C10.33,18.83 11.14,19 12,19C12.82,19 13.63,18.83 14.37,18.56L12,22Z" fill="var(--energy-solar-color, #ff9800)"/>
+            <path d="M12,7A5,5 0 0,1 17,12A5,5 0 0,1 12,17A5,5 0 0,1 7,12A5,5 0 0,1 12,7M12,9A3,3 0 0,0 9,12A3,3 0 0,0 12,15A3,3 0 0,0 15,12A3,3 0 0,0 12,9M12,2L14.39,5.42C13.65,5.15 12.84,5 12,5C11.16,5 10.35,5.15 9.61,5.42L12,2M3.34,7L7.5,6.65C6.9,7.16 6.36,7.78 5.94,8.5C5.5,9.24 5.25,10 5.11,10.79L3.34,7M3.36,17L5.12,13.23C5.26,14 5.53,14.78 5.95,15.5C6.37,16.24 6.91,16.86 7.5,17.37L3.36,17M20.65,7L18.88,10.79C18.74,10 18.47,9.23 18.05,8.5C17.63,7.78 17.1,7.15 16.5,6.64L20.65,7M20.64,17L16.5,17.36C17.09,16.85 17.62,16.22 18.04,15.5C18.46,14.77 18.73,14 18.87,13.21L20.64,17M12,22L9.59,18.56C10.33,18.83 11.14,19 12,19C12.82,19 13.63,18.83 14.37,18.56L12,22Z" fill="#FFB300"/>
           </g>
           <text class="cef-val-primary" x="50" y="66" text-anchor="middle">14.8 kWh</text>
           <text class="cef-val-secondary" x="50" y="81" text-anchor="middle">3.42 kW</text>
@@ -154,10 +192,10 @@
       
         <g data-node="grid">
           
-          <circle class="cef-circle-bg" cx="50" cy="150" r="40" fill="var(--ha-card-background, var(--card-background-color, #ffffff))" stroke="var(--energy-grid-return-color, #8353d1)" stroke-width="2.8"/>
+          <circle class="cef-circle-bg" cx="50" cy="150" r="40" fill="var(--ha-card-background, var(--card-background-color, #ffffff))" stroke="#A855F7" stroke-width="2.8"/>
           <text class="cef-node-label" x="50" y="203" text-anchor="middle">Grid</text>
           <g transform="translate(39.8, 122) scale(0.85)">
-            <path d="M8.28,5.45L6.5,4.55L7.76,2H16.23L17.5,4.55L15.72,5.44L15,4H9L8.28,5.45M18.62,8H14.09L13.3,5H10.7L9.91,8H5.38L4.1,10.55L5.89,11.44L6.62,10H17.38L18.1,11.45L19.89,10.56L18.62,8M17.77,22H15.7L15.46,21.1L12,15.9L8.53,21.1L8.3,22H6.23L9.12,11H11.19L10.83,12.35L12,14.1L13.16,12.35L12.81,11H14.88L17.77,22M11.4,15L10.5,13.65L9.32,18.13L11.4,15M14.68,18.12L13.5,13.64L12.6,15L14.68,18.12Z" fill="var(--energy-grid-return-color, #8353d1)"/>
+            <path d="M8.28,5.45L6.5,4.55L7.76,2H16.23L17.5,4.55L15.72,5.44L15,4H9L8.28,5.45M18.62,8H14.09L13.3,5H10.7L9.91,8H5.38L4.1,10.55L5.89,11.44L6.62,10H17.38L18.1,11.45L19.89,10.56L18.62,8M17.77,22H15.7L15.46,21.1L12,15.9L8.53,21.1L8.3,22H6.23L9.12,11H11.19L10.83,12.35L12,14.1L13.16,12.35L12.81,11H14.88L17.77,22M11.4,15L10.5,13.65L9.32,18.13L11.4,15M14.68,18.12L13.5,13.64L12.6,15L14.68,18.12Z" fill="#A855F7"/>
           </g>
           <text class="cef-val-primary" x="50" y="158" text-anchor="middle">↓6.4 ↑2.1</text>
           <text class="cef-val-secondary" x="50" y="173" text-anchor="middle">← 1.15 kW</text>
@@ -165,10 +203,10 @@
       
         <g data-node="home">
           <circle cx="199" cy="58" r="40" fill="var(--ha-card-background, var(--card-background-color, #ffffff))"/>
-          <circle cx="199" cy="58" r="40" fill="none" stroke="var(--energy-solar-color, #ff9800)" stroke-width="3.6" stroke-dasharray="151.99 99.33" stroke-dashoffset="0.00" transform="rotate(-90 199 58)"/><circle cx="199" cy="58" r="40" fill="none" stroke="var(--energy-battery-out-color, #4db6ac)" stroke-width="3.6" stroke-dasharray="22.74 228.59" stroke-dashoffset="-151.99" transform="rotate(-90 199 58)"/><circle cx="199" cy="58" r="40" fill="none" stroke="var(--energy-grid-consumption-color, #488fc2)" stroke-width="3.6" stroke-dasharray="76.60 174.73" stroke-dashoffset="-174.73" transform="rotate(-90 199 58)"/>
+          <circle cx="199" cy="58" r="40" fill="none" stroke="#FFB300" stroke-width="5.2" stroke-dasharray="53.99 197.33" stroke-dashoffset="0.00" transform="rotate(-90 199 58)"/><circle cx="199" cy="58" r="40" fill="none" stroke="#22C55E" stroke-width="5.2" stroke-dasharray="8.08 243.25" stroke-dashoffset="-57.19" transform="rotate(-90 199 58)"/><circle cx="199" cy="58" r="40" fill="none" stroke="#3B82F6" stroke-width="5.2" stroke-dasharray="27.21 224.12" stroke-dashoffset="-68.47" transform="rotate(-90 199 58)"/><circle cx="199" cy="58" r="40" fill="none" stroke="#F43F5E" stroke-width="5.2" stroke-dasharray="149.25 102.08" stroke-dashoffset="-98.88" transform="rotate(-90 199 58)"/>
           <text class="cef-node-label" x="199" y="12" text-anchor="middle">Home</text>
           <g transform="translate(188.8, 30) scale(0.85)">
-            <path d="M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z" fill="var(--primary-color, #488fc2)"/>
+            <path d="M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z" fill="var(--primary-text-color, #E2E8F0)"/>
           </g>
           <text class="cef-val-primary" x="199" y="66" text-anchor="middle">17.2 kWh</text>
           <text class="cef-val-secondary" x="199" y="81" text-anchor="middle">1.07 kW</text>
@@ -176,10 +214,10 @@
       
         <g data-node="battery">
           
-          <circle class="cef-circle-bg" cx="199" cy="150" r="40" fill="var(--ha-card-background, var(--card-background-color, #ffffff))" stroke="var(--energy-battery-in-color, #f06292)" stroke-width="2.8"/>
+          <circle class="cef-circle-bg" cx="199" cy="150" r="40" fill="var(--ha-card-background, var(--card-background-color, #ffffff))" stroke="#EC4899" stroke-width="2.8"/>
           <text class="cef-node-label" x="199" y="203" text-anchor="middle">Battery</text>
           <g transform="translate(188.8, 122) scale(0.85)">
-            <path d="M16,20H8V6H16M16.67,4H15V2H9V4H7.33A1.33,1.33 0 0,0 6,5.33V20.67C6,21.4 6.6,22 7.33,22H16.67A1.33,1.33 0 0,0 18,20.67V5.33C18,4.6 17.4,4 16.67,4Z" fill="var(--energy-battery-in-color, #f06292)"/>
+            <path d="M16,20H8V6H16M16.67,4H15V2H9V4H7.33A1.33,1.33 0 0,0 6,5.33V20.67C6,21.4 6.6,22 7.33,22H16.67A1.33,1.33 0 0,0 18,20.67V5.33C18,4.6 17.4,4 16.67,4Z" fill="#EC4899"/>
           </g>
           <text class="cef-val-primary" x="199" y="158" text-anchor="middle">78%</text>
           <text class="cef-val-secondary" x="199" y="173" text-anchor="middle">↑ 1.2 kW</text>
@@ -187,10 +225,10 @@
       
         <g data-node="gas">
           
-          <circle class="cef-circle-bg" cx="347" cy="58" r="40" fill="var(--ha-card-background, var(--card-background-color, #ffffff))" stroke="var(--energy-gas-color, #8e021b)" stroke-width="2.8"/>
+          <circle class="cef-circle-bg" cx="347" cy="58" r="40" fill="var(--ha-card-background, var(--card-background-color, #ffffff))" stroke="#F43F5E" stroke-width="2.8"/>
           <text class="cef-node-label" x="347" y="12" text-anchor="middle">Gas</text>
           <g transform="translate(336.8, 35) scale(0.85)">
-            <path d="M17.66,11.2C17.43,10.9 17.15,10.64 16.89,10.38C16.22,9.78 15.46,9.35 14.82,8.72C13.33,7.26 13,4.85 13.95,3C13,3.23 12.17,3.75 11.46,4.32C8.87,6.4 7.85,10.07 9.07,13.22C9.11,13.32 9.15,13.42 9.15,13.55C9.15,13.77 9,13.97 8.8,14.05C8.57,14.15 8.33,14.09 8.14,13.93C8.08,13.88 8.04,13.83 8,13.76C6.87,12.33 6.69,10.28 7.45,8.64C5.78,10 4.87,12.3 5,14.47C5.06,14.97 5.12,15.47 5.29,15.97C5.43,16.57 5.7,17.17 6,17.7C7.08,19.43 8.95,20.67 10.96,20.92C13.1,21.19 15.39,20.8 17.03,19.32C18.86,17.66 19.5,15 18.56,12.72L18.43,12.46C18.22,12 17.66,11.2 17.66,11.2Z" fill="var(--energy-gas-color, #8e021b)"/>
+            <path d="M17.66,11.2C17.43,10.9 17.15,10.64 16.89,10.38C16.22,9.78 15.46,9.35 14.82,8.72C13.33,7.26 13,4.85 13.95,3C13,3.23 12.17,3.75 11.46,4.32C8.87,6.4 7.85,10.07 9.07,13.22C9.11,13.32 9.15,13.42 9.15,13.55C9.15,13.77 9,13.97 8.8,14.05C8.57,14.15 8.33,14.09 8.14,13.93C8.08,13.88 8.04,13.83 8,13.76C6.87,12.33 6.69,10.28 7.45,8.64C5.78,10 4.87,12.3 5,14.47C5.06,14.97 5.12,15.47 5.29,15.97C5.43,16.57 5.7,17.17 6,17.7C7.08,19.43 8.95,20.67 10.96,20.92C13.1,21.19 15.39,20.8 17.03,19.32C18.86,17.66 19.5,15 18.56,12.72L18.43,12.46C18.22,12 17.66,11.2 17.66,11.2Z" fill="#F43F5E"/>
           </g>
           <text class="cef-val-primary" x="347" y="70" text-anchor="middle">142 ft³</text>
           
@@ -198,30 +236,31 @@
       
         <g data-node="water">
           
-          <circle class="cef-circle-bg" cx="347" cy="150" r="40" fill="var(--ha-card-background, var(--card-background-color, #ffffff))" stroke="var(--energy-water-color, #00bcd4)" stroke-width="2.8"/>
+          <circle class="cef-circle-bg" cx="347" cy="150" r="40" fill="var(--ha-card-background, var(--card-background-color, #ffffff))" stroke="#22D3EE" stroke-width="2.8"/>
           <text class="cef-node-label" x="347" y="203" text-anchor="middle">Water</text>
           <g transform="translate(336.8, 122) scale(0.85)">
-            <path d="M12,20A6,6 0 0,1 6,14C6,10 12,3.25 12,3.25C12,3.25 18,10 18,14A6,6 0 0,1 12,20Z" fill="var(--energy-water-color, #00bcd4)"/>
+            <path d="M12,20A6,6 0 0,1 6,14C6,10 12,3.25 12,3.25C12,3.25 18,10 18,14A6,6 0 0,1 12,20Z" fill="#22D3EE"/>
           </g>
           <text class="cef-val-primary" x="347" y="158" text-anchor="middle">48 gal</text>
           <text class="cef-val-secondary" x="347" y="173" text-anchor="middle">12.5 gal/h</text>
         </g>
       
   </svg>
-  <rect x="34" y="276" width="84" height="22" rx="11" fill="#2c2c30"/>
-  <text class="preview-pill-text" x="76" y="291" text-anchor="middle">$0.082/kWh</text>
+  <text class="preview-pill-text" x="38" y="291" text-anchor="start">202 MJ · Gas 63% · Solar 23% · Grid 11%</text>
+  <rect x="390" y="276" width="84" height="22" rx="11" fill="#2c2c30"/>
+  <text class="preview-pill-text" x="432" y="291" text-anchor="middle">$0.082/kWh</text>
 
   <!-- Right panel: Stacked (square / narrow column) -->
   <rect x="508" y="20" width="292" height="290" rx="16" fill="#1c1c1e" stroke="#2e2e32" stroke-width="1.2"/>
   <text class="preview-heading" x="526" y="45">Auto-Stacked (narrow column)</text>
   <svg x="518" y="52" width="272" height="248" viewBox="0 0 300 304" preserveAspectRatio="xMidYMid meet">
-    <path class="cef-flow-active" d="M 54 88 C 54 103, 214 103, 214 118" stroke="var(--energy-solar-color, #ff9800)" opacity="0.55"/><path class="cef-flow-active" d="M 54 88 C 54 150, 142 150, 142 212" stroke="var(--energy-solar-color, #ff9800)" opacity="0.55"/><path class="cef-flow-active" d="M 54 88 C 54 103, 86 103, 86 118" stroke="var(--energy-grid-return-color, #8353d1)" opacity="0.55"/><path class="cef-flow-idle" d="M 112 152 C 150 152, 150 152, 188 152"/><path class="cef-flow-idle" d="M 78 186 C 78 219, 116 219, 116 246"/><path class="cef-flow-idle" d="M 184 246 C 201.1 246, 201.1 186, 222 186"/><path class="cef-flow-active" d="M 150 88 C 150 103, 230 103, 230 118" stroke="var(--energy-gas-color, #8e021b)" opacity="0.55"/><path class="cef-flow-active" d="M 246 88 C 246 103, 238 103, 238 118" stroke="var(--energy-water-color, #00bcd4)" opacity="0.55"/>
+    <path class="cef-flow-active" d="M 54 88 C 54 103, 214 103, 214 118" stroke="#FFB300" opacity="0.55"/><path class="cef-flow-active" d="M 54 88 C 54 150, 142 150, 142 212" stroke="#FFB300" opacity="0.55"/><path class="cef-flow-active" d="M 54 88 C 54 103, 86 103, 86 118" stroke="#A855F7" opacity="0.55"/><path class="cef-flow-idle" d="M 112 152 C 150 152, 150 152, 188 152"/><path class="cef-flow-idle" d="M 78 186 C 78 219, 116 219, 116 246"/><path class="cef-flow-idle" d="M 184 246 C 201.1 246, 201.1 186, 222 186"/><path class="cef-flow-active" d="M 150 88 C 150 103, 230 103, 230 118" stroke="#F43F5E" opacity="0.55"/><path class="cef-flow-active" d="M 246 88 C 246 103, 238 103, 238 118" stroke="#22D3EE" opacity="0.55"/>
         <g data-node="solar">
           
-          <circle class="cef-circle-bg" cx="54" cy="54" r="34" fill="var(--ha-card-background, var(--card-background-color, #ffffff))" stroke="var(--energy-solar-color, #ff9800)" stroke-width="2.8"/>
+          <circle class="cef-circle-bg" cx="54" cy="54" r="34" fill="var(--ha-card-background, var(--card-background-color, #ffffff))" stroke="#FFB300" stroke-width="2.8"/>
           <text class="cef-node-label" x="54" y="14" text-anchor="middle">Solar</text>
           <g transform="translate(45, 32) scale(0.75)">
-            <path d="M12,7A5,5 0 0,1 17,12A5,5 0 0,1 12,17A5,5 0 0,1 7,12A5,5 0 0,1 12,7M12,9A3,3 0 0,0 9,12A3,3 0 0,0 12,15A3,3 0 0,0 15,12A3,3 0 0,0 12,9M12,2L14.39,5.42C13.65,5.15 12.84,5 12,5C11.16,5 10.35,5.15 9.61,5.42L12,2M3.34,7L7.5,6.65C6.9,7.16 6.36,7.78 5.94,8.5C5.5,9.24 5.25,10 5.11,10.79L3.34,7M3.36,17L5.12,13.23C5.26,14 5.53,14.78 5.95,15.5C6.37,16.24 6.91,16.86 7.5,17.37L3.36,17M20.65,7L18.88,10.79C18.74,10 18.47,9.23 18.05,8.5C17.63,7.78 17.1,7.15 16.5,6.64L20.65,7M20.64,17L16.5,17.36C17.09,16.85 17.62,16.22 18.04,15.5C18.46,14.77 18.73,14 18.87,13.21L20.64,17M12,22L9.59,18.56C10.33,18.83 11.14,19 12,19C12.82,19 13.63,18.83 14.37,18.56L12,22Z" fill="var(--energy-solar-color, #ff9800)"/>
+            <path d="M12,7A5,5 0 0,1 17,12A5,5 0 0,1 12,17A5,5 0 0,1 7,12A5,5 0 0,1 12,7M12,9A3,3 0 0,0 9,12A3,3 0 0,0 12,15A3,3 0 0,0 15,12A3,3 0 0,0 12,9M12,2L14.39,5.42C13.65,5.15 12.84,5 12,5C11.16,5 10.35,5.15 9.61,5.42L12,2M3.34,7L7.5,6.65C6.9,7.16 6.36,7.78 5.94,8.5C5.5,9.24 5.25,10 5.11,10.79L3.34,7M3.36,17L5.12,13.23C5.26,14 5.53,14.78 5.95,15.5C6.37,16.24 6.91,16.86 7.5,17.37L3.36,17M20.65,7L18.88,10.79C18.74,10 18.47,9.23 18.05,8.5C17.63,7.78 17.1,7.15 16.5,6.64L20.65,7M20.64,17L16.5,17.36C17.09,16.85 17.62,16.22 18.04,15.5C18.46,14.77 18.73,14 18.87,13.21L20.64,17M12,22L9.59,18.56C10.33,18.83 11.14,19 12,19C12.82,19 13.63,18.83 14.37,18.56L12,22Z" fill="#FFB300"/>
           </g>
           <text class="cef-val-primary" x="54" y="61" text-anchor="middle">14.8 kWh</text>
           <text class="cef-val-secondary" x="54" y="74" text-anchor="middle">3.42 kW</text>
@@ -229,10 +268,10 @@
       
         <g data-node="gas">
           
-          <circle class="cef-circle-bg" cx="150" cy="54" r="34" fill="var(--ha-card-background, var(--card-background-color, #ffffff))" stroke="var(--energy-gas-color, #8e021b)" stroke-width="2.8"/>
+          <circle class="cef-circle-bg" cx="150" cy="54" r="34" fill="var(--ha-card-background, var(--card-background-color, #ffffff))" stroke="#F43F5E" stroke-width="2.8"/>
           <text class="cef-node-label" x="150" y="14" text-anchor="middle">Gas</text>
           <g transform="translate(141, 34) scale(0.75)">
-            <path d="M17.66,11.2C17.43,10.9 17.15,10.64 16.89,10.38C16.22,9.78 15.46,9.35 14.82,8.72C13.33,7.26 13,4.85 13.95,3C13,3.23 12.17,3.75 11.46,4.32C8.87,6.4 7.85,10.07 9.07,13.22C9.11,13.32 9.15,13.42 9.15,13.55C9.15,13.77 9,13.97 8.8,14.05C8.57,14.15 8.33,14.09 8.14,13.93C8.08,13.88 8.04,13.83 8,13.76C6.87,12.33 6.69,10.28 7.45,8.64C5.78,10 4.87,12.3 5,14.47C5.06,14.97 5.12,15.47 5.29,15.97C5.43,16.57 5.7,17.17 6,17.7C7.08,19.43 8.95,20.67 10.96,20.92C13.1,21.19 15.39,20.8 17.03,19.32C18.86,17.66 19.5,15 18.56,12.72L18.43,12.46C18.22,12 17.66,11.2 17.66,11.2Z" fill="var(--energy-gas-color, #8e021b)"/>
+            <path d="M17.66,11.2C17.43,10.9 17.15,10.64 16.89,10.38C16.22,9.78 15.46,9.35 14.82,8.72C13.33,7.26 13,4.85 13.95,3C13,3.23 12.17,3.75 11.46,4.32C8.87,6.4 7.85,10.07 9.07,13.22C9.11,13.32 9.15,13.42 9.15,13.55C9.15,13.77 9,13.97 8.8,14.05C8.57,14.15 8.33,14.09 8.14,13.93C8.08,13.88 8.04,13.83 8,13.76C6.87,12.33 6.69,10.28 7.45,8.64C5.78,10 4.87,12.3 5,14.47C5.06,14.97 5.12,15.47 5.29,15.97C5.43,16.57 5.7,17.17 6,17.7C7.08,19.43 8.95,20.67 10.96,20.92C13.1,21.19 15.39,20.8 17.03,19.32C18.86,17.66 19.5,15 18.56,12.72L18.43,12.46C18.22,12 17.66,11.2 17.66,11.2Z" fill="#F43F5E"/>
           </g>
           <text class="cef-val-primary" x="150" y="65" text-anchor="middle">142 ft³</text>
           
@@ -240,10 +279,10 @@
       
         <g data-node="water">
           
-          <circle class="cef-circle-bg" cx="246" cy="54" r="34" fill="var(--ha-card-background, var(--card-background-color, #ffffff))" stroke="var(--energy-water-color, #00bcd4)" stroke-width="2.8"/>
+          <circle class="cef-circle-bg" cx="246" cy="54" r="34" fill="var(--ha-card-background, var(--card-background-color, #ffffff))" stroke="#22D3EE" stroke-width="2.8"/>
           <text class="cef-node-label" x="246" y="14" text-anchor="middle">Water</text>
           <g transform="translate(237, 32) scale(0.75)">
-            <path d="M12,20A6,6 0 0,1 6,14C6,10 12,3.25 12,3.25C12,3.25 18,10 18,14A6,6 0 0,1 12,20Z" fill="var(--energy-water-color, #00bcd4)"/>
+            <path d="M12,20A6,6 0 0,1 6,14C6,10 12,3.25 12,3.25C12,3.25 18,10 18,14A6,6 0 0,1 12,20Z" fill="#22D3EE"/>
           </g>
           <text class="cef-val-primary" x="246" y="61" text-anchor="middle">48 gal</text>
           <text class="cef-val-secondary" x="246" y="74" text-anchor="middle">12.5 gal/h</text>
@@ -251,10 +290,10 @@
       
         <g data-node="grid">
           
-          <circle class="cef-circle-bg" cx="78" cy="152" r="34" fill="var(--ha-card-background, var(--card-background-color, #ffffff))" stroke="var(--energy-grid-return-color, #8353d1)" stroke-width="2.8"/>
+          <circle class="cef-circle-bg" cx="78" cy="152" r="34" fill="var(--ha-card-background, var(--card-background-color, #ffffff))" stroke="#A855F7" stroke-width="2.8"/>
           <text class="cef-node-label" x="78" y="199" text-anchor="middle">Grid</text>
           <g transform="translate(69, 130) scale(0.75)">
-            <path d="M8.28,5.45L6.5,4.55L7.76,2H16.23L17.5,4.55L15.72,5.44L15,4H9L8.28,5.45M18.62,8H14.09L13.3,5H10.7L9.91,8H5.38L4.1,10.55L5.89,11.44L6.62,10H17.38L18.1,11.45L19.89,10.56L18.62,8M17.77,22H15.7L15.46,21.1L12,15.9L8.53,21.1L8.3,22H6.23L9.12,11H11.19L10.83,12.35L12,14.1L13.16,12.35L12.81,11H14.88L17.77,22M11.4,15L10.5,13.65L9.32,18.13L11.4,15M14.68,18.12L13.5,13.64L12.6,15L14.68,18.12Z" fill="var(--energy-grid-return-color, #8353d1)"/>
+            <path d="M8.28,5.45L6.5,4.55L7.76,2H16.23L17.5,4.55L15.72,5.44L15,4H9L8.28,5.45M18.62,8H14.09L13.3,5H10.7L9.91,8H5.38L4.1,10.55L5.89,11.44L6.62,10H17.38L18.1,11.45L19.89,10.56L18.62,8M17.77,22H15.7L15.46,21.1L12,15.9L8.53,21.1L8.3,22H6.23L9.12,11H11.19L10.83,12.35L12,14.1L13.16,12.35L12.81,11H14.88L17.77,22M11.4,15L10.5,13.65L9.32,18.13L11.4,15M14.68,18.12L13.5,13.64L12.6,15L14.68,18.12Z" fill="#A855F7"/>
           </g>
           <text class="cef-val-primary" x="78" y="159" text-anchor="middle">↓6.4 ↑2.1</text>
           <text class="cef-val-secondary" x="78" y="172" text-anchor="middle">← 1.15 kW</text>
@@ -262,10 +301,10 @@
       
         <g data-node="home">
           <circle cx="222" cy="152" r="34" fill="var(--ha-card-background, var(--card-background-color, #ffffff))"/>
-          <circle cx="222" cy="152" r="34" fill="none" stroke="var(--energy-solar-color, #ff9800)" stroke-width="3.6" stroke-dasharray="129.19 84.43" stroke-dashoffset="0.00" transform="rotate(-90 222 152)"/><circle cx="222" cy="152" r="34" fill="none" stroke="var(--energy-battery-out-color, #4db6ac)" stroke-width="3.6" stroke-dasharray="19.33 194.30" stroke-dashoffset="-129.19" transform="rotate(-90 222 152)"/><circle cx="222" cy="152" r="34" fill="none" stroke="var(--energy-grid-consumption-color, #488fc2)" stroke-width="3.6" stroke-dasharray="65.11 148.52" stroke-dashoffset="-148.52" transform="rotate(-90 222 152)"/>
+          <circle cx="222" cy="152" r="34" fill="none" stroke="#FFB300" stroke-width="5.2" stroke-dasharray="45.46 168.17" stroke-dashoffset="0.00" transform="rotate(-90 222 152)"/><circle cx="222" cy="152" r="34" fill="none" stroke="#22C55E" stroke-width="5.2" stroke-dasharray="6.80 206.83" stroke-dashoffset="-48.66" transform="rotate(-90 222 152)"/><circle cx="222" cy="152" r="34" fill="none" stroke="#3B82F6" stroke-width="5.2" stroke-dasharray="22.91 190.72" stroke-dashoffset="-58.66" transform="rotate(-90 222 152)"/><circle cx="222" cy="152" r="34" fill="none" stroke="#F43F5E" stroke-width="5.2" stroke-dasharray="125.66 87.97" stroke-dashoffset="-84.77" transform="rotate(-90 222 152)"/>
           <text class="cef-node-label" x="222" y="199" text-anchor="middle">Home</text>
           <g transform="translate(213, 130) scale(0.75)">
-            <path d="M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z" fill="var(--primary-color, #488fc2)"/>
+            <path d="M10,20V14H14V20H19V12H22L12,3L2,12H5V20H10Z" fill="var(--primary-text-color, #E2E8F0)"/>
           </g>
           <text class="cef-val-primary" x="222" y="159" text-anchor="middle">17.2 kWh</text>
           <text class="cef-val-secondary" x="222" y="172" text-anchor="middle">1.07 kW</text>
@@ -273,10 +312,10 @@
       
         <g data-node="battery">
           
-          <circle class="cef-circle-bg" cx="150" cy="246" r="34" fill="var(--ha-card-background, var(--card-background-color, #ffffff))" stroke="var(--energy-battery-in-color, #f06292)" stroke-width="2.8"/>
+          <circle class="cef-circle-bg" cx="150" cy="246" r="34" fill="var(--ha-card-background, var(--card-background-color, #ffffff))" stroke="#EC4899" stroke-width="2.8"/>
           <text class="cef-node-label" x="150" y="293" text-anchor="middle">Battery</text>
           <g transform="translate(141, 224) scale(0.75)">
-            <path d="M16,20H8V6H16M16.67,4H15V2H9V4H7.33A1.33,1.33 0 0,0 6,5.33V20.67C6,21.4 6.6,22 7.33,22H16.67A1.33,1.33 0 0,0 18,20.67V5.33C18,4.6 17.4,4 16.67,4Z" fill="var(--energy-battery-in-color, #f06292)"/>
+            <path d="M16,20H8V6H16M16.67,4H15V2H9V4H7.33A1.33,1.33 0 0,0 6,5.33V20.67C6,21.4 6.6,22 7.33,22H16.67A1.33,1.33 0 0,0 18,20.67V5.33C18,4.6 17.4,4 16.67,4Z" fill="#EC4899"/>
           </g>
           <text class="cef-val-primary" x="150" y="253" text-anchor="middle">78%</text>
           <text class="cef-val-secondary" x="150" y="266" text-anchor="middle">↑ 1.2 kW</text>

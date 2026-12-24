@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## [0.2.0] - 2026-12-24
+
+### Added
+- Opt-in `ring_mode: "total_energy"` normalizing daily electricity (`kWh` × `3.6 MJ`) and gas (`toGasMj` with configurable `gas_mj_per_unit`) onto a common megajoule (`MJ`) scale on the Home ring. Water stays outside the energy ring to avoid double-counting hot-water thermal energy.
+- Opt-in `color_scheme: "high_contrast"` palette separating Solar (`#FFB300`), Battery (`#22C55E`), Grid (`#3B82F6`), Gas (`#F43F5E`), Grid export (`#A855F7`), and Water (`#22D3EE`) for dark wall-tablet readability.
+- Opt-in `show_share_legend: true` rendering a compact single-line breakdown (`131 MJ · Gas 91% Grid 9%`) in the flex footer alongside the optional tariff pill.
+- Thicker (`5.2`) segmented Home ring with `3.2`-unit gaps between active arcs and a minimum visible arc cap.
+
 ## [0.1.1] - 2026-12-06
 
 ### Fixed

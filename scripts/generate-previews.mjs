@@ -16,6 +16,10 @@ const DOCS_DIR = path.join(ROOT, "docs");
 const SAMPLE_CONFIG = {
   display_mode: "both",
   animate: false,
+  ring_mode: "total_energy",
+  color_scheme: "high_contrast",
+  show_share_legend: true,
+  gas_mj_per_unit: 0.89,
   rate_entity: "sensor.electricity_rate",
   entities: {
     solar: { energy: "sensor.solar_generated", power: "sensor.solar_power" },
@@ -57,8 +61,8 @@ function renderPreviewCard({ dark }) {
   const compact = computeLayout({ width: 420, height: 220, active: model.active, layout: "compact" });
   const stacked = computeLayout({ width: 280, height: 290, active: model.active, layout: "stacked" });
 
-  const compactSvg = renderFlowSvg(model, compact, { animate: false });
-  const stackedSvg = renderFlowSvg(model, stacked, { animate: false });
+  const compactSvg = renderFlowSvg(model, compact, { animate: false, colorScheme: SAMPLE_CONFIG.color_scheme });
+  const stackedSvg = renderFlowSvg(model, stacked, { animate: false, colorScheme: SAMPLE_CONFIG.color_scheme });
 
   // Wrap both compact landscape and stacked views inside one clean standalone SVG frame
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -71,13 +75,13 @@ function renderPreviewCard({ dark }) {
       --secondary-text-color: ${sub};
       --divider-color: ${border};
       --primary-color: #488fc2;
-      --energy-solar-color: #ff9800;
-      --energy-grid-consumption-color: #488fc2;
-      --energy-grid-return-color: #8353d1;
-      --energy-battery-in-color: #f06292;
-      --energy-battery-out-color: #4db6ac;
-      --energy-gas-color: #c62828;
-      --energy-water-color: #00acc1;
+      --energy-solar-color: #FFB300;
+      --energy-grid-consumption-color: #3B82F6;
+      --energy-grid-return-color: #A855F7;
+      --energy-battery-in-color: #EC4899;
+      --energy-battery-out-color: #22C55E;
+      --energy-gas-color: #F43F5E;
+      --energy-water-color: #22D3EE;
     }
     ${renderCardStyles()}
     .preview-heading {
@@ -101,8 +105,9 @@ function renderPreviewCard({ dark }) {
   <svg x="30" y="54" width="448" height="236" viewBox="0 0 ${compact.vbWidth} ${compact.vbHeight}" preserveAspectRatio="xMidYMid meet">
     ${compactSvg.replace(/^<svg[^>]*>/, "").replace(/<\/svg>$/, "")}
   </svg>
-  <rect x="34" y="276" width="84" height="22" rx="11" fill="${pillBg}"/>
-  <text class="preview-pill-text" x="76" y="291" text-anchor="middle">${model.rateLabel}</text>
+  <text class="preview-pill-text" x="38" y="291" text-anchor="start">${model.totalEnergyLabel} · Gas ${Math.round(model.shares.gas * 100)}% · Solar ${Math.round(model.shares.solar * 100)}% · Grid ${Math.round(model.shares.grid * 100)}%</text>
+  <rect x="390" y="276" width="84" height="22" rx="11" fill="${pillBg}"/>
+  <text class="preview-pill-text" x="432" y="291" text-anchor="middle">${model.rateLabel}</text>
 
   <!-- Right panel: Stacked (square / narrow column) -->
   <rect x="508" y="20" width="292" height="290" rx="16" fill="${bg}" stroke="${border}" stroke-width="1.2"/>

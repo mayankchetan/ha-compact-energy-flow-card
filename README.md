@@ -127,6 +127,10 @@ entities:
 | `animate` | `boolean` | `true` | Animate dashed flow pulses on active lines (honors `prefers-reduced-motion`). |
 | `clickable_entities` | `boolean` | `false` | When `true`, tapping a node opens HA `more-info`. Keep `false` on read-only kiosks. |
 | `rate_entity` | `string` | `null` | Optional tariff/rate sensor displayed as a compact corner pill. |
+| `ring_mode` | `"electric" \| "total_energy"` | `"electric"` | `"total_energy"` normalizes daily electricity (`kWh × 3.6 MJ`) and gas (`MJ`) on the Home ring. Water stays outside the energy ring. |
+| `color_scheme` | `"ha" \| "high_contrast"` | `"ha"` | `"high_contrast"` separates Solar (`#FFB300`), Battery (`#22C55E`), Grid (`#3B82F6`), Gas (`#F43F5E`), Grid export (`#A855F7`), and Water (`#22D3EE`). |
+| `show_share_legend` | `boolean` | `false` | Show a compact single-line breakdown (`131 MJ · Gas 91% Grid 9%`) in the flex footer. |
+| `gas_mj_per_unit` | `number` | `null` | Optional heating-value override (`MJ` per gas unit, e.g. `0.89` for high-altitude `ft³`). Defaults by unit (`ft³` `1.055056`, `ccf`/`therm` `105.5056`, `m³` `38.0`). |
 | `min_flow_watts` | `number` | `15` | Minimum Watts (`W`) required to animate an electrical flow line. |
 | `title` | `string` | `null` | Optional compact card header title. |
 

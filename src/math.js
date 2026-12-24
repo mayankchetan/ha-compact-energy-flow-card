@@ -58,6 +58,35 @@ export function formatEnergy(kwh) {
   return `${Math.round(abs)} kWh`;
 }
 
+export function toGasMj(value, unit = "ft³", mjPerUnitOverride = null) {
+  if (value === null || !Number.isFinite(value)) return null;
+  const nonNeg = Math.max(0, value);
+  if (
+    mjPerUnitOverride !== null &&
+    mjPerUnitOverride !== undefined &&
+    Number.isFinite(Number(mjPerUnitOverride)) &&
+    Number(mjPerUnitOverride) > 0
+  ) {
+    return nonNeg * Number(mjPerUnitOverride);
+  }
+  const u = String(unit || "ft³").trim().toLowerCase();
+  if (u === "mj") return nonNeg;
+  if (u === "gj") return nonNeg * 1000.0;
+  if (u === "kwh") return nonNeg * 3.6;
+  if (u === "wh") return nonNeg * 0.0036;
+  if (u === "mwh") return nonNeg * 3600.0;
+  if (u === "therm" || u === "therms" || u === "thm" || u === "ccf") return nonNeg * 105.5056;
+  if (u === "m³" || u === "m3") return nonNeg * 38.0;
+  return nonNeg * 1.055056;
+}
+
+export function formatMj(mj) {
+  if (mj === null || !Number.isFinite(mj)) return "--";
+  const abs = Math.abs(mj);
+  if (abs < 10) return `${abs.toFixed(1)} MJ`;
+  return `${Math.round(abs)} MJ`;
+}
+
 export function formatVolume(val, unit = "") {
   if (val === null || !Number.isFinite(val)) return "--";
   const u = unit || "";
@@ -172,6 +201,9 @@ export function computeTelemetry(states, config = {}) {
   const gasEnergyRes = readEntity(states, gasSpec.energy || gasSpec.entity);
   const gasUnit = gasSpec.unit || gasEnergyRes.unit || "ft³";
   const gasVal = gasEnergyRes.value;
+  const gasMjPerUnit = config.gas_mj_per_unit ?? gasSpec.mj_per_unit ?? null;
+  const gasMj = toGasMj(gasVal, gasUnit, gasMjPerUnit);
+  const ringMode = config.ring_mode === "total_energy" ? "total_energy" : "electric";
 
   // Water
   const waterSpec = entities.water || {};
@@ -218,19 +250,24 @@ export function computeTelemetry(states, config = {}) {
     };
   }
 
-  // Home source-share ring (prefer daily energy totals if present, else live watts)
-  const solarUsedE = Math.max(0, (solarKwh ?? 0) - (gridE.outKwh ?? 0));
-  const battOutE = Math.max(0, battE.outKwh ?? 0);
-  const gridInE = Math.max(0, gridE.inKwh ?? 0);
-  const energyShareTotal = solarUsedE + battOutE + gridInE;
+  // Home source-share ring (prefer daily energy totals in MJ if present, else live watts)
+  const solarUsedMj = Math.max(0, (solarKwh ?? 0) - (gridE.outKwh ?? 0)) * 3.6;
+  const battOutMj = Math.max(0, battE.outKwh ?? 0) * 3.6;
+  const gridInMj = Math.max(0, gridE.inKwh ?? 0) * 3.6;
+  const gasShareMj = (ringMode === "total_energy" && active.gas) ? Math.max(0, gasMj ?? 0) : 0;
+  const totalShareMj = solarUsedMj + battOutMj + gridInMj + gasShareMj;
 
   let solarShare = 0;
   let batteryShare = 0;
   let gridShare = 1;
-  if (displayMode !== "power" && energyShareTotal > 0.001) {
-    solarShare = solarUsedE / energyShareTotal;
-    batteryShare = battOutE / energyShareTotal;
-    gridShare = gridInE / energyShareTotal;
+  let gasShare = 0;
+  let totalEnergyMj = null;
+  if (displayMode !== "power" && totalShareMj > 0.0036) {
+    solarShare = solarUsedMj / totalShareMj;
+    batteryShare = battOutMj / totalShareMj;
+    gridShare = gridInMj / totalShareMj;
+    gasShare = gasShareMj / totalShareMj;
+    totalEnergyMj = totalShareMj;
   } else {
     const sLive = Math.max(0, solarW - gOutW);
     const bLive = Math.max(0, bDischargeW);
@@ -240,6 +277,7 @@ export function computeTelemetry(states, config = {}) {
       solarShare = sLive / liveTotal;
       batteryShare = bLive / liveTotal;
       gridShare = gLive / liveTotal;
+      gasShare = 0;
     }
   }
 
@@ -319,9 +357,13 @@ export function computeTelemetry(states, config = {}) {
   return {
     active,
     displayMode,
+    ringMode,
+    gasMj,
+    totalEnergyMj,
+    totalEnergyLabel: totalEnergyMj !== null ? formatMj(totalEnergyMj) : null,
     rateLabel,
     flows,
-    shares: { solar: solarShare, battery: batteryShare, grid: gridShare },
+    shares: { solar: solarShare, battery: batteryShare, grid: gridShare, gas: gasShare },
     nodes: {
       solar: { title: "Solar", ...solarLabel, entity: solarSpec.energy || solarSpec.power || solarSpec.entity || null },
       grid: {

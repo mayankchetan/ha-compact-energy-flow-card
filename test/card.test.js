@@ -71,3 +71,33 @@ test("dist/compact-energy-flow-card.js parses cleanly and contains valid custom 
   assert.ok(!/^\s*import\s+.*from\s+["']\./m.test(code), "bundle must have zero relative imports");
   execFileSync(process.execPath, ["--check", distPath], { stdio: "pipe" });
 });
+
+test("card renders total_energy legend and rate pill inside flex footer", () => {
+  const card = new CompactEnergyFlowCard();
+  card.setConfig({
+    ring_mode: "total_energy",
+    color_scheme: "high_contrast",
+    show_share_legend: true,
+    gas_mj_per_unit: 0.89,
+    rate_entity: "sensor.rate",
+    entities: {
+      grid: { energy_in: "sensor.grid_in" },
+      home: { energy: "sensor.home_kwh" },
+      gas: { energy: "sensor.gas" },
+    },
+  });
+  card.hass = {
+    states: {
+      "sensor.grid_in": { state: "3.124", attributes: { unit_of_measurement: "kWh" } },
+      "sensor.home_kwh": { state: "3.124", attributes: { unit_of_measurement: "kWh" } },
+      "sensor.gas": { state: "134", attributes: { unit_of_measurement: "ft³" } },
+      "sensor.rate": { state: "0.068", attributes: { unit_of_measurement: "USD/kWh" } },
+    },
+  };
+  const html = card.shadowRoot.innerHTML;
+  assert.ok(html.includes('class="cef-footer"'));
+  assert.ok(html.includes("131 MJ"));
+  assert.ok(html.includes("Gas 91%"));
+  assert.ok(html.includes("Grid 9%"));
+  assert.ok(html.includes("$0.068/kWh"));
+});

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { computeTelemetry, formatEnergy, formatPower, formatRate, parseNumeric, toKwh, toWatts } from "../src/math.js";
+import { computeTelemetry, formatEnergy, formatMj, formatPower, formatRate, parseNumeric, toGasMj, toKwh, toWatts } from "../src/math.js";
 
 test("parseNumeric rejects unavailable and non-numeric strings", () => {
   assert.equal(parseNumeric("unavailable"), null);
@@ -103,4 +103,50 @@ test("computeTelemetry promotes live power to primary when daily energy is unkno
   assert.equal(model.nodes.grid.secondary, "");
   assert.equal(model.nodes.home.primary, "695 W");
   assert.equal(model.nodes.home.secondary, "");
+});
+
+test("toGasMj converts common units and honors Erie altitude override", () => {
+  assert.equal(toGasMj(null, "ft³"), null);
+  assert.ok(Math.abs(toGasMj(100, "ft³") - 105.5056) < 1e-4);
+  assert.ok(Math.abs(toGasMj(1, "ccf") - 105.5056) < 1e-4);
+  assert.ok(Math.abs(toGasMj(1, "therm") - 105.5056) < 1e-4);
+  assert.ok(Math.abs(toGasMj(2, "m³") - 76.0) < 1e-4);
+  assert.ok(Math.abs(toGasMj(10, "kWh") - 36.0) < 1e-4);
+  assert.ok(Math.abs(toGasMj(134, "ft³", 0.89) - 119.26) < 1e-4);
+  assert.equal(formatMj(9.44), "9.4 MJ");
+  assert.equal(formatMj(130.75), "131 MJ");
+});
+
+test("computeTelemetry normalizes electricity and gas in MJ under total_energy ring_mode and excludes water", () => {
+  const states = {
+    "sensor.solar_kwh": { state: "0.0", attributes: { unit_of_measurement: "kWh" } },
+    "sensor.grid_in": { state: "3.124", attributes: { unit_of_measurement: "kWh" } },
+    "sensor.grid_out": { state: "0.0", attributes: { unit_of_measurement: "kWh" } },
+    "sensor.batt_out": { state: "0.069", attributes: { unit_of_measurement: "kWh" } },
+    "sensor.home_kwh": { state: "3.193", attributes: { unit_of_measurement: "kWh" } },
+    "sensor.gas": { state: "134", attributes: { unit_of_measurement: "ft³" } },
+    "sensor.water": { state: "50", attributes: { unit_of_measurement: "gal" } },
+  };
+  const cfg = {
+    ring_mode: "total_energy",
+    gas_mj_per_unit: 0.89,
+    entities: {
+      solar: { energy: "sensor.solar_kwh" },
+      grid: { energy_in: "sensor.grid_in", energy_out: "sensor.grid_out" },
+      battery: { energy_out: "sensor.batt_out" },
+      home: { energy: "sensor.home_kwh" },
+      gas: { energy: "sensor.gas" },
+      water: { energy: "sensor.water" },
+    },
+  };
+  const model = computeTelemetry(states, cfg);
+  assert.equal(model.ringMode, "total_energy");
+  assert.ok(Math.abs(model.totalEnergyMj - 130.7548) < 1e-2);
+  assert.equal(model.totalEnergyLabel, "131 MJ");
+  assert.ok(Math.abs(model.shares.gas - 0.912) < 0.002);
+  assert.ok(Math.abs(model.shares.grid - 0.086) < 0.002);
+  assert.ok(Math.abs(model.shares.battery - 0.0019) < 0.001);
+  const sum = model.shares.solar + model.shares.battery + model.shares.grid + model.shares.gas;
+  assert.ok(Math.abs(sum - 1) < 1e-6);
+  assert.equal("water" in model.shares, false);
 });
